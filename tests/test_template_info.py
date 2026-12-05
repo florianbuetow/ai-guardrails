@@ -107,7 +107,7 @@ class TemplateInfoTests(unittest.TestCase):
         self.assertIn("com.github.clojure-lsp/clojure-lsp-standalone", dependency_names)
         self.assertIn("com.github.clojure-lsp/clojure-lsp-test-helper", dependency_names)
         clojure = dependency_by_name(dependencies, "org.clojure/clojure")
-        self.assertEqual("1.12.6", clojure.spec)
+        self.assertEqual("1.12.8", clojure.spec)
         self.assertEqual("maven", clojure.latest_registry)
         self.assertEqual("org.clojure:clojure", clojure.latest_identifier)
         malli = dependency_by_name(dependencies, "metosin/malli")
@@ -115,7 +115,7 @@ class TemplateInfoTests(unittest.TestCase):
         kaocha = dependency_by_name(dependencies, "lambdaisland/kaocha")
         self.assertEqual("clojars", kaocha.latest_registry)
         clojure_lsp = dependency_by_name(dependencies, "com.github.clojure-lsp/clojure-lsp-standalone")
-        self.assertEqual("2026.07.06-14.34.19", clojure_lsp.spec)
+        self.assertEqual("2026.10.15-11.42.38", clojure_lsp.spec)
         self.assertEqual("clojars", clojure_lsp.latest_registry)
 
     def test_cmake_parser_uses_fetchcontent_repository_for_latest_lookup(self) -> None:

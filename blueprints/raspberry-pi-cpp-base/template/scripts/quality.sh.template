@@ -8,14 +8,41 @@ project='{{project_name}}'
 case "$1" in
     check)
         if [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != aarch64 ]; then
-            printf 'Native validation requires ARM64 Linux. Use just container-ci on macOS.\n' >&2
+            printf '\033[31m✗ Native validation requires ARM64 Linux. Use just container-ci on macOS.\033[0m\n' >&2
             exit 1
         fi
-        for tool in gcc g++ clang++ clang-tidy clang-format llvm-cov llvm-profdata cmake ninja just python3 semgrep cppcheck flawfinder codespell shellcheck shfmt gitleaks readelf git; do
-            command -v "$tool" >/dev/null
+        for tool in gcc g++ clang++ clang-tidy clang-format llvm-cov llvm-profdata cmake ctest ninja just python3 semgrep cppcheck flawfinder codespell shellcheck shfmt gitleaks readelf git gdb valgrind; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+                printf '\033[31m✗ Error: %s is not installed (rebuild the ARM64 dev container or install via apt)\033[0m\n' "$tool" >&2
+                exit 1
+            fi
+            if [ "$tool" = gitleaks ]; then
+                if ! "$tool" version </dev/null >/dev/null 2>&1; then
+                    printf '\033[31m✗ Error: %s failed to execute (rebuild the ARM64 dev container or reinstall via apt)\033[0m\n' "$tool" >&2
+                    exit 1
+                fi
+            elif [ "$tool" = semgrep ]; then
+                mkdir -p reports/semgrep
+                if ! SEMGREP_LOG_FILE="$(pwd)/reports/semgrep/scan.log" \
+                SEMGREP_SETTINGS_FILE="$(pwd)/reports/semgrep/settings.yml" \
+                SEMGREP_VERSION_CACHE_PATH="$(pwd)/reports/semgrep/version" \
+                    semgrep --version --disable-version-check </dev/null >/dev/null 2>&1; then
+                    printf '\033[31m✗ Error: %s failed to execute (rebuild the ARM64 dev container or reinstall via apt)\033[0m\n' "$tool" >&2
+                    exit 1
+                fi
+            elif ! "$tool" --version </dev/null >/dev/null 2>&1; then
+                printf '\033[31m✗ Error: %s failed to execute (rebuild the ARM64 dev container or reinstall via apt)\033[0m\n' "$tool" >&2
+                exit 1
+            fi
         done
-        test "$(gcc -dumpversion | cut -d. -f1)" = 14
-        clang++ --version | head -1 | grep -E 'version 19\.'
+        if [ "$(gcc -dumpversion | cut -d. -f1)" != 14 ]; then
+            printf '\033[31m✗ Error: GCC 14 is required, found %s\033[0m\n' "$(gcc -dumpversion)" >&2
+            exit 1
+        fi
+        if ! clang++ --version | head -1 | grep -Eq 'version 19\.'; then
+            printf '\033[31m✗ Error: Clang 19 is required, found %s\033[0m\n' "$(clang++ --version | head -1)" >&2
+            exit 1
+        fi
         ;;
     init)
         if [ ! -d .git ]; then git init -q; fi

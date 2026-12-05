@@ -97,80 +97,74 @@ _llvm-bin:
 
 # Check prerequisites
 check:
-    @echo ""
-    @if ! command -v cmake >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: cmake is not installed\033[0m\n"; \
-        printf "  Install with: brew install cmake\n"; \
-        echo ""; \
-        exit 1; \
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo ""
+    require_tool() {
+        local tool="$1"
+        local hint="$2"
+        if ! command -v "$tool" >/dev/null 2>&1 || ! "$tool" --version </dev/null >/dev/null 2>&1; then
+            printf "\033[0;31m✗ Error: %s is missing or failed to execute\033[0m\n" "$tool"
+            printf "  %s\n" "$hint"
+            echo ""
+            exit 1
+        fi
+        printf "\033[0;32m✓ %s is installed\033[0m\n" "$tool"
+    }
+    require_tool git "Install from: https://git-scm.com/downloads"
+    require_tool cmake "Install with: brew install cmake"
+    require_tool ctest "Install with: brew install cmake"
+    llvm_bin="$(just _llvm-bin)"
+    for compiler in clang clang++; do
+        if [ ! -x "$llvm_bin/$compiler" ] || ! "$llvm_bin/$compiler" --version </dev/null >/dev/null 2>&1; then
+            printf "\033[0;31m✗ Error: %s is missing or failed to execute in %s\033[0m\n" "$compiler" "$llvm_bin"
+            printf "  Install with: brew install llvm\n"
+            echo ""
+            exit 1
+        fi
+    done
+    printf "\033[0;32m✓ LLVM/Clang is installed\033[0m\n"
+    require_tool clang-format "Install with: brew install clang-format"
+    require_tool clang-tidy "Install with: brew install llvm"
+    require_tool cppcheck "Install with: brew install cppcheck"
+    require_tool flawfinder "Install with: brew install flawfinder"
+    require_tool codespell "Install with: brew install codespell"
+    require_tool semgrep "Install with: brew install semgrep"
+    require_tool lcov "Install with: brew install lcov"
+    require_tool genhtml "Install with: brew install lcov"
+    if ! command -v bc >/dev/null 2>&1 || ! printf '1+1\n' | bc -l >/dev/null 2>&1; then
+        printf "\033[0;31m✗ Error: bc is missing or failed to execute\033[0m\n"
+        printf "  Install with: brew install bc (or apt install bc)\n"
+        echo ""
+        exit 1
     fi
-    @printf "\033[0;32m✓ cmake is installed\033[0m\n"
-    @just _llvm-bin >/dev/null
-    @printf "\033[0;32m✓ LLVM/Clang is installed\033[0m\n"
-    @if ! command -v clang-format >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: clang-format is not installed\033[0m\n"; \
-        printf "  Install with: brew install clang-format\n"; \
-        echo ""; \
-        exit 1; \
+    printf "\033[0;32m✓ bc is installed\033[0m\n"
+    require_tool infer "Install from: https://github.com/facebook/infer"
+    iwyu_cmd=""
+    if command -v iwyu_tool >/dev/null 2>&1; then
+        iwyu_cmd="iwyu_tool"
+    elif command -v iwyu_tool.py >/dev/null 2>&1; then
+        iwyu_cmd="iwyu_tool.py"
     fi
-    @printf "\033[0;32m✓ clang-format is installed\033[0m\n"
-    @if ! command -v clang-tidy >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: clang-tidy is not installed\033[0m\n"; \
-        printf "  Install with: brew install llvm\n"; \
-        echo ""; \
-        exit 1; \
+    if [ -z "$iwyu_cmd" ] || ! "$iwyu_cmd" --help </dev/null >/dev/null 2>&1; then
+        printf "\033[0;31m✗ Error: iwyu_tool is missing or failed to execute\033[0m\n"
+        printf "  Install with: brew install include-what-you-use\n"
+        echo ""
+        exit 1
     fi
-    @printf "\033[0;32m✓ clang-tidy is installed\033[0m\n"
-    @if ! command -v cppcheck >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: cppcheck is not installed\033[0m\n"; \
-        printf "  Install with: brew install cppcheck\n"; \
-        echo ""; \
-        exit 1; \
+    require_tool include-what-you-use "Install with: brew install include-what-you-use"
+    printf "\033[0;32m✓ iwyu_tool is installed\033[0m\n"
+    if [ "$(uname -s)" = "Darwin" ]; then
+        if ! command -v xcrun >/dev/null 2>&1 || ! xcrun --show-sdk-path </dev/null >/dev/null 2>&1; then
+            printf "\033[0;31m✗ Error: xcrun is missing or SDK lookup failed\033[0m\n"
+            printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+            echo ""
+            exit 1
+        fi
+        printf "\033[0;32m✓ xcrun is installed\033[0m\n"
     fi
-    @printf "\033[0;32m✓ cppcheck is installed\033[0m\n"
-    @if ! command -v flawfinder >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: flawfinder is not installed\033[0m\n"; \
-        printf "  Install with: brew install flawfinder\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ flawfinder is installed\033[0m\n"
-    @if ! command -v codespell >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: codespell is not installed\033[0m\n"; \
-        printf "  Install with: brew install codespell\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ codespell is installed\033[0m\n"
-    @if ! command -v semgrep >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: semgrep is not installed\033[0m\n"; \
-        printf "  Install with: brew install semgrep\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ semgrep is installed\033[0m\n"
-    @if ! command -v lcov >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: lcov is not installed\033[0m\n"; \
-        printf "  Install with: brew install lcov\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ lcov is installed\033[0m\n"
-    @if ! command -v infer >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: infer is not installed\033[0m\n"; \
-        printf "  Install from: https://github.com/facebook/infer\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ infer is installed\033[0m\n"
-    @if ! command -v iwyu_tool >/dev/null 2>&1 && ! command -v iwyu_tool.py >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: iwyu_tool is not installed\033[0m\n"; \
-        printf "  Install with: brew install include-what-you-use\n"; \
-        echo ""; \
-        exit 1; \
-    fi
-    @printf "\033[0;32m✓ iwyu_tool is installed\033[0m\n"
-    @echo ""
+    printf "\033[0;32m✓ check completed successfully\033[0m\n"
+    echo ""
 
 # Initialize the development environment
 init: check

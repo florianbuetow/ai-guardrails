@@ -35,7 +35,7 @@ post_baseline_tests() {
         log_fail "Generated project uses the legacy monolithic MCP SDK"
         return 1
     fi
-    if ! grep -F '"@modelcontextprotocol/server": "2.0.0"' "$project_dir/package.json" >/dev/null; then
+    if ! grep -F '"@modelcontextprotocol/server": "2.4.0"' "$project_dir/package.json" >/dev/null; then
         log_fail "Generated project does not pin MCP server SDK v2"
         return 1
     fi

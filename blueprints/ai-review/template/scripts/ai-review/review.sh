@@ -51,7 +51,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
-for tool in jq git; do command -v "$tool" >/dev/null || fail "Required command missing: $tool"; done
+for tool in jq git; do
+  command -v "$tool" >/dev/null || fail "Required command missing: $tool"
+  "$tool" --version </dev/null >/dev/null 2>&1 || fail "Required command failed to execute: $tool"
+done
 [ -f "$CONFIG" ] || fail "Missing config: $CONFIG"
 jq -e '
   (.providers | type == "object" and length > 0) and

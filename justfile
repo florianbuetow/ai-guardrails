@@ -199,16 +199,19 @@ check:
 	@echo ""
 	@missing=0; \
 	for tool in git just copier codespell semgrep shellcheck; do \
-		if command -v "$tool" >/dev/null 2>&1; then \
-			printf "\033[32m  ✓ %s\033[0m\n" "$tool"; \
-		else \
+		if ! command -v "$tool" >/dev/null 2>&1; then \
 			printf "\033[31m  ✗ %s not found\033[0m\n" "$tool"; \
 			missing=$((missing + 1)); \
+		elif ! "$tool" --version </dev/null >/dev/null 2>&1; then \
+			printf "\033[31m  ✗ %s is installed at %s but failed to execute\033[0m\n" "$tool" "$(command -v "$tool")"; \
+			missing=$((missing + 1)); \
+		else \
+			printf "\033[32m  ✓ %s\033[0m\n" "$tool"; \
 		fi; \
 	done; \
 	echo ""; \
 	if [ "$missing" -gt 0 ]; then \
-		printf "\033[31m✗ %d required tool(s) missing\033[0m\n" "$missing"; \
+		printf "\033[31m✗ %d required tool(s) missing or broken\033[0m\n" "$missing"; \
 		exit 1; \
 	fi; \
 	printf "\033[32m✓ all required tools are installed\033[0m\n"
@@ -722,7 +725,16 @@ test-create:
             export PATH="/usr/local/bin:$PATH"
         fi
     fi
-    tmp_dir="$(mktemp -d)"
+    # Colima shares only $HOME with its VM, so on macOS Docker-backed template
+    # CI needs the rendered projects under $HOME rather than the temp folder.
+    # The path must not contain a hidden directory: project globs such as
+    # **/src/** skip dot-directories.
+    if [ "$(uname -s)" = "Darwin" ]; then
+        mkdir -p "$HOME/Library/Caches/ai-guardrails"
+        tmp_dir="$(mktemp -d "$HOME/Library/Caches/ai-guardrails/test-create.XXXXXX")"
+    else
+        tmp_dir="$(mktemp -d)"
+    fi
     trap 'rm -rf "$tmp_dir"' EXIT
     for template_path in blueprints/*/; do
         template="$(basename "$template_path")"

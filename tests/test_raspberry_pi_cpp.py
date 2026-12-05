@@ -22,6 +22,10 @@ VIOLATIONS = REPO_ROOT / "violations" / "raspberry-pi-cpp-base"
 IMAGE_TAG = "ai-guardrails-raspberry-pi-cpp-test:trixie-arm64"
 RUNTIME_IMAGE_TAG = "ai-guardrails-raspberry-pi-cpp-runtime-test:trixie-arm64"
 PROJECT_NAME = "test-raspberry-pi-cpp"
+# Colima shares only the home directory with its VM, not the macOS temp folder,
+# so on macOS the rendered project must live under $HOME for Docker bind mounts
+# to see it. The path avoids hidden directories, which project globs skip.
+WORK_ROOT = Path.home() / "Library" / "Caches" / "ai-guardrails" if sys.platform == "darwin" else Path(tempfile.gettempdir())
 COPIER_DATA = (
     f"project_name={PROJECT_NAME}",
     "project_description=Test Raspberry Pi C++ application",
@@ -322,7 +326,8 @@ def main() -> int:
     temporary_directory: Optional[tempfile.TemporaryDirectory] = None
     try:
         if arguments.generated_project is None:
-            temporary_directory = tempfile.TemporaryDirectory(prefix="raspberry-pi-cpp-")
+            WORK_ROOT.mkdir(parents=True, exist_ok=True)
+            temporary_directory = tempfile.TemporaryDirectory(prefix="raspberry-pi-cpp-", dir=WORK_ROOT)
             project = render_project(Path(temporary_directory.name))
         else:
             project = arguments.generated_project.resolve()

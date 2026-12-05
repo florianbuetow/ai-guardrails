@@ -60,7 +60,9 @@ test_codeql_init_cache() {
     if ! cat >"$fake_bin/codeql" <<'EOF'
 #!/bin/sh
 set -eu
-if [ "$1" = "resolve" ] && [ "$2" = "queries" ]; then
+if [ "$1" = "--version" ]; then
+    printf 'CodeQL command-line toolchain release 0.0.0-test\n'
+elif [ "$1" = "resolve" ] && [ "$2" = "queries" ]; then
     case " $* " in
         *" --format=installedpacks "*) exit 0 ;;
     esac
@@ -84,6 +86,10 @@ EOF
     if ! cat >"$fake_bin/npm" <<'EOF'
 #!/bin/sh
 set -eu
+if [ "$1" = "--version" ]; then
+    printf '0.0.0-test\n'
+    exit 0
+fi
 test "$1" = "install"
 EOF
     then

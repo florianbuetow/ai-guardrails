@@ -63,7 +63,12 @@ npm install --save-dev \
     @playwright/test \
     @types/node \
     dependency-cruiser \
-    knip
+    knip \
+    typescript@^6
+# typescript@^6 replaces the scaffold's TypeScript 7.0: dependency-cruiser
+# cannot use the 7.0 compiler API, finds no TypeScript modules, and passes
+# silently. Drop this pin once the scaffold ships a dependency-cruiser-supported
+# TypeScript (7.1+).
 
 touch "$SENTINEL"
 

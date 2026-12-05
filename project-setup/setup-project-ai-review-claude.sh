@@ -28,6 +28,11 @@ for required_command in cp find jq just mktemp mv; do
     fail "$required_command is required but was not found on PATH; nothing was changed"
   fi
 done
+for runnable_command in jq just; do
+  if ! "$runnable_command" --version </dev/null >/dev/null 2>&1; then
+    fail "$runnable_command is installed at $(command -v "$runnable_command") but failed to execute; nothing was changed"
+  fi
+done
 
 if [ ! -d "$TEMPLATE_DIR" ]; then
   fail "template not found: $TEMPLATE_DIR"

@@ -45,7 +45,7 @@ dev = [
     "pygount>=1.6.4",
     "codespell>=2.3.0",
     "pip-audit>=2.7.0",
-    "semgrep>=1.179.0",
+    "semgrep>=1.188.0",
 
     # Git Hooks
     "pre-commit>=3.6.0",
@@ -231,8 +231,8 @@ exclude-newer = "7 days"
 # still selects the newest compatible direct tools automatically.
 constraint-dependencies = [
     "cryptography>=50.0.0",
-    "gitpython>=3.1.60",
-    "msgpack>=1.2.1",
+    "gitpython>=3.2.1",
+    "msgpack>=1.2.3",
     "pip>=26.2.1",
     "pydantic-settings>=2.14.2",
     "pyjwt>=2.15.0",
@@ -242,10 +242,10 @@ constraint-dependencies = [
 
 [tool.uv.exclude-newer-package]
 cryptography = "2026-08-01T00:00:00Z"
-gitpython = "2026-08-26T00:00:00Z"
-msgpack = "2026-06-21T00:00:00Z"
+gitpython = "2026-10-15T00:00:00Z"
+msgpack = "2026-09-30T00:00:00Z"
 pip = "2026-08-05T00:00:00Z"
 pydantic-settings = "2026-06-21T00:00:00Z"
 python-multipart = "2026-06-21T00:00:00Z"
-semgrep = "2026-10-03T00:00:00Z"
+semgrep = "2026-12-03T00:00:00Z"
 starlette = "2026-06-21T00:00:00Z"

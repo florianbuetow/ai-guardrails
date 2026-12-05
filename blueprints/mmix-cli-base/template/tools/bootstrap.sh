@@ -10,14 +10,19 @@ if [ "$1" = destroy ]; then
     exit 0
 fi
 for tool in git just; do
-    if ! command -v "$tool" >/dev/null 2>&1; then
-        printf 'Missing prerequisite: %s; install it before validation\n' "$tool" >&2
+    if ! command -v "$tool" >/dev/null 2>&1 || ! "$tool" --version </dev/null >/dev/null 2>&1; then
+        printf '\033[31m✗ Error: %s is missing or failed to execute\033[0m\n' "$tool" >&2
+        case "$tool" in
+            git) printf '  Install from: https://git-scm.com/downloads\n' >&2 ;;
+            just) printf '  Install from: https://github.com/casey/just#installation\n' >&2 ;;
+        esac
         exit 1
     fi
 done
 if [ "${CC+x}" = x ]; then
     if [ -z "$CC" ] || ! command -v "$CC" >/dev/null 2>&1; then
-        printf 'CC must name one installed C compiler executable\n' >&2
+        printf '\033[31m✗ Error: CC must name one installed C compiler executable\033[0m\n' >&2
+        printf '  Install a C compiler providing cc, clang, or gcc\n' >&2
         exit 1
     fi
     compiler=$CC
@@ -28,7 +33,13 @@ elif command -v clang >/dev/null 2>&1; then
 elif command -v gcc >/dev/null 2>&1; then
     compiler=gcc
 else
-    printf 'Install a C compiler providing cc, clang, or gcc\n' >&2
+    printf '\033[31m✗ Error: no C compiler found (cc, clang, or gcc)\033[0m\n' >&2
+    printf '  Install a C compiler providing cc, clang, or gcc\n' >&2
+    exit 1
+fi
+if ! "$compiler" --version </dev/null >/dev/null 2>&1; then
+    printf '\033[31m✗ Error: C compiler %s failed to execute\033[0m\n' "$compiler" >&2
+    printf '  Install a working C compiler providing cc, clang, or gcc\n' >&2
     exit 1
 fi
 export CC="$compiler"
@@ -37,6 +48,7 @@ if [ "$1" = check ]; then
     printf 'just: '; just --version
     printf 'C compiler: '; "$compiler" --version
     printf 'platform: '; uname -sm
+    printf '\033[32m✓ check completed successfully\033[0m\n'
     exit 0
 fi
 if [ -L build ] || [ -L build/tools ] || [ -L build/tools/mmix-guard ]; then

@@ -71,41 +71,56 @@ help:
 # Check prerequisites
 check:
     @echo ""
-    @if ! command -v cargo >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: cargo is not installed\033[0m\n"; \
+    @if ! command -v git >/dev/null 2>&1 || ! git --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: git is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://git-scm.com/downloads\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m> git is installed\033[0m\n"
+    @if ! command -v cargo >/dev/null 2>&1 || ! cargo --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: cargo is missing or failed to execute\033[0m\n"; \
         printf "  Install Rust from: https://rustup.rs/ or via Homebrew\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m> cargo is installed\033[0m\n"
-    @if ! command -v rustfmt >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: rustfmt is not installed\033[0m\n"; \
+    @if ! command -v rustc >/dev/null 2>&1 || ! rustc --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: rustc is missing or failed to execute\033[0m\n"; \
+        printf "  Install Rust from: https://rustup.rs/ or via Homebrew\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m> rustc is installed\033[0m\n"
+    @if ! command -v rustfmt >/dev/null 2>&1 || ! rustfmt --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: rustfmt is missing or failed to execute\033[0m\n"; \
         printf "  Install with: rustup component add rustfmt\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m> rustfmt is installed\033[0m\n"
-    @if ! cargo clippy --version >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: clippy is not installed\033[0m\n"; \
+    @if ! cargo clippy --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: clippy is missing or failed to execute\033[0m\n"; \
         printf "  Install with: rustup component add clippy\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m> clippy is installed\033[0m\n"
-    @if ! command -v codespell >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: codespell is not installed\033[0m\n"; \
-        printf "  Install with: pip install codespell\n"; \
+    @if ! command -v codespell >/dev/null 2>&1 || ! codespell --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: codespell is missing or failed to execute\033[0m\n"; \
+        printf "  Install with: brew install codespell\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m> codespell is installed\033[0m\n"
-    @if ! command -v semgrep >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: semgrep is not installed\033[0m\n"; \
-        printf "  Install with: pip install semgrep\n"; \
+    @if ! command -v semgrep >/dev/null 2>&1 || ! semgrep --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: semgrep is missing or failed to execute\033[0m\n"; \
+        printf "  Install with: brew install semgrep\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m> semgrep is installed\033[0m\n"
+    @printf "\033[0;32m> check completed successfully\033[0m\n"
     @echo ""
 
 # Initialize the development environment

@@ -14,19 +14,59 @@ check:
     #!/usr/bin/env bash
     set -euo pipefail
     echo ""
+    if ! command -v git >/dev/null 2>&1 || ! git --version </dev/null >/dev/null 2>&1; then
+        printf "\033[31m✗ Error: git is missing or failed to execute\033[0m\n"
+        printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+        echo ""
+        exit 1
+    fi
+    printf "\033[32m✓ git is installed\033[0m\n"
+    if ! command -v xcrun >/dev/null 2>&1 || ! xcrun --version </dev/null >/dev/null 2>&1; then
+        printf "\033[31m✗ Error: xcrun is missing or failed to execute\033[0m\n"
+        printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+        echo ""
+        exit 1
+    fi
+    printf "\033[32m✓ xcrun is installed\033[0m\n"
     for tool in clang otool nm lipo codesign lldb; do
-        if ! xcrun --find "$tool" >/dev/null 2>&1 && ! command -v "$tool" >/dev/null 2>&1; then
+        if ! tool_path="$(xcrun --find "$tool" 2>/dev/null || command -v "$tool" 2>/dev/null)"; then
             printf "\033[31m✗ Error: %s is not available\033[0m\n" "$tool"
             printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
             echo ""
             exit 1
         fi
+        case "$tool" in
+            lipo)
+                if ! "$tool_path" -info /usr/bin/true </dev/null >/dev/null 2>&1; then
+                    printf "\033[31m✗ Error: %s failed to execute (%s)\033[0m\n" "$tool" "$tool_path"
+                    printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+                    echo ""
+                    exit 1
+                fi
+                ;;
+            codesign)
+                if ! "$tool_path" -d /usr/bin/true </dev/null >/dev/null 2>&1; then
+                    printf "\033[31m✗ Error: %s failed to execute (%s)\033[0m\n" "$tool" "$tool_path"
+                    printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+                    echo ""
+                    exit 1
+                fi
+                ;;
+            *)
+                if ! "$tool_path" --version </dev/null >/dev/null 2>&1; then
+                    printf "\033[31m✗ Error: %s failed to execute (%s)\033[0m\n" "$tool" "$tool_path"
+                    printf "  Install the Xcode Command Line Tools: xcode-select --install\n"
+                    echo ""
+                    exit 1
+                fi
+                ;;
+        esac
         printf "\033[32m✓ %s is installed\033[0m\n" "$tool"
     done
     llvm_bin="$(scripts/llvm-bin.sh)"
     for tool in FileCheck llvm-objdump llvm-readobj llvm-mca; do
-        if [ ! -x "$llvm_bin/$tool" ]; then
-            printf "\033[31m✗ Error: %s is missing from %s\033[0m\n" "$tool" "$llvm_bin"
+        if [ ! -x "$llvm_bin/$tool" ] || ! "$llvm_bin/$tool" --version </dev/null >/dev/null 2>&1; then
+            printf "\033[31m✗ Error: %s is missing or failed to execute in %s\033[0m\n" "$tool" "$llvm_bin"
             printf "  Install with: brew install llvm\n"
             echo ""
             exit 1
@@ -34,14 +74,15 @@ check:
         printf "\033[32m✓ %s is installed\033[0m\n" "$tool"
     done
     for tool in codespell semgrep shellcheck shfmt; do
-        if ! command -v "$tool" >/dev/null 2>&1; then
-            printf "\033[31m✗ Error: %s is not installed\033[0m\n" "$tool"
+        if ! command -v "$tool" >/dev/null 2>&1 || ! "$tool" --version </dev/null >/dev/null 2>&1; then
+            printf "\033[31m✗ Error: %s is missing or failed to execute\033[0m\n" "$tool"
             printf "  Install with: brew install %s\n" "$tool"
             echo ""
             exit 1
         fi
         printf "\033[32m✓ %s is installed\033[0m\n" "$tool"
     done
+    printf "\033[32m✓ check completed successfully\033[0m\n"
     echo ""
 
 help:

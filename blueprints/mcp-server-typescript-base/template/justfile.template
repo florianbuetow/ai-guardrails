@@ -12,8 +12,15 @@ _default:
 
 check:
     @echo ""
-    @if ! command -v node >/dev/null 2>&1; then \
-        printf "\033[31m✗ Error: node is not installed\033[0m\n"; \
+    @if ! command -v git >/dev/null 2>&1 || ! git --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: git is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://git-scm.com/downloads\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[32m✓ git is installed\033[0m\n"
+    @if ! command -v node >/dev/null 2>&1 || ! node --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: node is missing or failed to execute\033[0m\n"; \
         printf "  Install Node.js {{node_version}}+: https://nodejs.org/\n"; \
         echo ""; \
         exit 1; \
@@ -21,27 +28,35 @@ check:
     @node -e 'const required = "{{node_version}}".split(".").map(Number); const actual = process.versions.node.split(".").map(Number); for (let index = 0; index < required.length; index += 1) { if (actual[index] > required[index]) process.exit(0); if (actual[index] < required[index]) { console.error("\x1b[31m✗ Error: Node.js {{node_version}}+ required, found " + process.versions.node + "\x1b[0m"); process.exit(1); } }'
     @printf "\033[32m✓ node is installed\033[0m\n"
     @node --version | sed 's/^/  /'
-    @if ! command -v npm >/dev/null 2>&1; then \
-        printf "\033[31m✗ Error: npm is not installed\033[0m\n"; \
+    @if ! command -v npm >/dev/null 2>&1 || ! npm --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: npm is missing or failed to execute\033[0m\n"; \
         printf "  npm ships with Node.js: https://nodejs.org/\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[32m✓ npm is installed\033[0m\n"
-    @if ! command -v codespell >/dev/null 2>&1; then \
-        printf "\033[31m✗ Error: codespell is not installed\033[0m\n"; \
+    @if ! command -v npx >/dev/null 2>&1 || ! npx --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: npx is missing or failed to execute\033[0m\n"; \
+        printf "  npx ships with Node.js: https://nodejs.org/\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[32m✓ npx is installed\033[0m\n"
+    @if ! command -v codespell >/dev/null 2>&1 || ! codespell --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: codespell is missing or failed to execute\033[0m\n"; \
         printf "  Install with: brew install codespell\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[32m✓ codespell is installed\033[0m\n"
-    @if ! command -v semgrep >/dev/null 2>&1; then \
-        printf "\033[31m✗ Error: semgrep is not installed\033[0m\n"; \
+    @if ! command -v semgrep >/dev/null 2>&1 || ! semgrep --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[31m✗ Error: semgrep is missing or failed to execute\033[0m\n"; \
         printf "  Install with: brew install semgrep\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[32m✓ semgrep is installed\033[0m\n"
+    @printf "\033[32m✓ check completed successfully\033[0m\n"
     @echo ""
 
 help:

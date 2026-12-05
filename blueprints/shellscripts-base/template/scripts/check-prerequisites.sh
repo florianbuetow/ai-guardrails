@@ -18,9 +18,28 @@ case "$os" in
     ;;
 esac
 
+verify_command() {
+  case "$1" in
+    sh | bash | dash | ksh | zsh)
+      "$1" -c ':' < /dev/null > /dev/null 2>&1
+      ;;
+    busybox)
+      busybox ash -c ':' < /dev/null > /dev/null 2>&1
+      ;;
+    *)
+      "$1" --version < /dev/null > /dev/null 2>&1
+      ;;
+  esac
+}
+
 for command_name in $required_commands; do
   if ! command -v "$command_name" > /dev/null 2>&1; then
     printf '\033[31m✗ Required command is not installed: %s\033[0m\n' "$command_name" >&2
+    printf '  %s\n' "$install_hint" >&2
+    exit 1
+  fi
+  if ! verify_command "$command_name"; then
+    printf '\033[31m✗ Required command failed to execute: %s\033[0m\n' "$command_name" >&2
     printf '  %s\n' "$install_hint" >&2
     exit 1
   fi

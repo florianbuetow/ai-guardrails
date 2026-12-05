@@ -74,27 +74,42 @@ help:
 # Check prerequisites
 check:
     @echo ""
-    @if ! command -v go >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: go is not installed\033[0m\n"; \
+    @if ! command -v go >/dev/null 2>&1 || ! go version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: go is missing or failed to execute\033[0m\n"; \
         printf "  Install from: https://go.dev/dl/\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m✓ go is installed\033[0m\n"
-    @if ! command -v codespell >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: codespell is not installed\033[0m\n"; \
+    @if ! command -v git >/dev/null 2>&1 || ! git --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: git is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://git-scm.com/downloads\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ git is installed\033[0m\n"
+    @if ! command -v codespell >/dev/null 2>&1 || ! codespell --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: codespell is missing or failed to execute\033[0m\n"; \
         printf "  Install with: brew install codespell\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m✓ codespell is installed\033[0m\n"
-    @if ! command -v semgrep >/dev/null 2>&1; then \
-        printf "\033[0;31m✗ Error: semgrep is not installed\033[0m\n"; \
+    @if ! command -v semgrep >/dev/null 2>&1 || ! semgrep --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: semgrep is missing or failed to execute\033[0m\n"; \
         printf "  Install with: brew install semgrep\n"; \
         echo ""; \
         exit 1; \
     fi
     @printf "\033[0;32m✓ semgrep is installed\033[0m\n"
+    @if ! command -v bc >/dev/null 2>&1 || ! printf '1+1\n' | bc -l >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: bc is missing or failed to execute\033[0m\n"; \
+        printf "  Install with: brew install bc (or apt install bc)\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ bc is installed\033[0m\n"
+    @printf "\033[0;32m✓ check completed successfully\033[0m\n"
     @echo ""
 
 # Initialize the development environment
