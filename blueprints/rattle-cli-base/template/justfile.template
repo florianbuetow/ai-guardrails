@@ -1,0 +1,266 @@
+# =============================================================================
+# Justfile Rules (follow these when editing justfile):
+#
+# 1. Use printf (not echo) to print colors — some terminals won't render
+#    colors with echo.
+#
+# 2. Always add an empty `@echo ""` line before and after each target's
+#    command block.
+#
+# 3. Always add new targets to the help section and update it when targets
+#    are added, modified or removed.
+#
+# 4. Target ordering in help (and in this file) matters:
+#    - Setup targets first (init, setup, install, etc.)
+#    - Start/stop/run targets next
+#    - Code generation / data tooling targets next
+#    - Checks, linting, and tests next (ordered fastest to slowest)
+#    Group related targets together and separate groups with an empty
+#    `@echo ""` line in the help output.
+#
+# 5. Composite targets (e.g. ci) that call multiple sub-targets must fail
+#    fast: exit 1 on the first error. Never skip over errors or warnings.
+#    Use `set -e` or `&&` chaining to ensure immediate abort with the
+#    appropriate error message.
+#
+# 6. Every target must end with a clear short status message:
+#    - On success: green (\033[32m) message confirming completion.
+#      E.g. printf "\033[32m✓ init completed successfully\033[0m\n"
+#    - On failure: red (\033[31m) message indicating what failed, then exit 1.
+#      E.g. printf "\033[31m✗ ci failed: tests exited with errors\033[0m\n"
+# 7. Targets must be shown in groups separated by empty newlines in the help section.
+#    - init/destroy/clean/help on top, ci and other tests on the bottom, between other groups
+# =============================================================================
+
+# Default recipe: show available commands
+_default:
+    @just help
+
+# Show help information
+help:
+    @clear
+    @echo ""
+    @printf "\033[0;34m=== {{project_name}} ===\033[0m\n"
+    @echo ""
+    @printf "\033[0;33mSetup & Lifecycle:\033[0m\n"
+    @printf "  %-40s %s\n" "init" "Fetch the pinned Rattle toolchain and bootstrap it"
+    @printf "  %-40s %s\n" "destroy" "Destroy build artifacts and reports"
+    @printf "  %-40s %s\n" "check" "Check prerequisites and the host"
+    @printf "  %-40s %s\n" "help" "Show this help message"
+    @echo ""
+    @printf "\033[0;33mRun:\033[0m\n"
+    @printf "  %-40s %s\n" "run" "Build, prove and run the CLI"
+    @printf "  %-40s %s\n" "proof-dev" "Recheck library proofs incrementally, list open goals"
+    @echo ""
+    @printf "\033[0;33mCode Quality:\033[0m\n"
+    @printf "  %-40s %s\n" "code-format" "Auto-fix code style with the Rattle formatter"
+    @printf "  %-40s %s\n" "code-style" "Check code style and formatting (read-only)"
+    @printf "  %-40s %s\n" "code-typecheck" "Type and borrow check every crate without proofs"
+    @printf "  %-40s %s\n" "code-security" "Reject foreign code, assembly and unproved builds"
+    @printf "  %-40s %s\n" "code-spell" "Check spelling in code and documentation"
+    @printf "  %-40s %s\n" "code-semgrep" "Run Semgrep static analysis"
+    @printf "  %-40s %s\n" "code-proof-integrity" "Reject proof escape hatches (proved = False, axioms, holes)"
+    @printf "  %-40s %s\n" "code-audit" "Verify the toolchain checkout is the pinned commit"
+    @echo ""
+    @printf "\033[0;33mProofs, CI & Testing:\033[0m\n"
+    @printf "  %-40s %s\n" "proof-check" "Prove every crate, its tests and the executable"
+    @printf "  %-40s %s\n" "test" "Run #[test] functions and the CLI black-box test"
+    @printf "  %-40s %s\n" "ci" "Run ALL validation checks (verbose)"
+    @printf "  %-40s %s\n" "ci-quiet" "Run ALL validation checks silently"
+    @printf "  %-40s %s\n" "container-ci" "Run just ci in a linux/amd64 container"
+    @echo ""
+
+# Check prerequisites and the host
+check:
+    @echo ""
+    @for tool in git bazel gcc rustup codespell semgrep; do \
+        if ! command -v "$tool" >/dev/null 2>&1; then \
+            printf "\033[0;31mx Error: %s is missing\033[0m\n" "$tool"; \
+            printf "  See README.md for installation instructions.\n"; \
+            echo ""; \
+            exit 1; \
+        fi; \
+        printf "\033[0;32m> %s is installed\033[0m\n" "$tool"; \
+    done
+    @scripts/rattle.sh host
+    @printf "\033[0;32m> host is x86-64 Linux with AVX2 and enough memory\033[0m\n"
+    @printf "\033[0;32m> check completed successfully\033[0m\n"
+    @echo ""
+
+# Fetch the pinned Rattle toolchain and bootstrap it (hours on first run)
+init: check
+    @echo ""
+    @printf "\033[0;34m=== Initializing Development Environment ===\033[0m\n"
+    @if ! git rev-parse --git-dir >/dev/null 2>&1; then printf "Initializing git repository...\n" && git init -q; fi
+    @mkdir -p reports
+    @scripts/rattle.sh fetch
+    @scripts/rattle.sh bootstrap
+    @printf "Activating git hooks...\n"
+    @if [ ! -f ".git/hooks/pre-commit" ]; then \
+        printf "\033[0;31m✗ Error: .git/hooks/pre-commit is missing\033[0m\n"; \
+        printf "  Re-apply the template or restore the generated pre-commit hook.\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @chmod +x .git/hooks/pre-commit
+    @printf "\033[0;32m> Development environment ready\033[0m\n"
+    @echo ""
+
+# Destroy build artifacts and reports (keeps the bootstrapped toolchain in vendor/)
+destroy:
+    @echo ""
+    @printf "\033[0;34m=== Destroying Build Artifacts ===\033[0m\n"
+    @bazel clean
+    @rm -rf reports/
+    @printf "\033[0;32m> Build artifacts removed\033[0m\n"
+    @echo ""
+
+# Build, prove and run the CLI
+run:
+    @echo ""
+    @printf "\033[0;34m=== Running Application ===\033[0m\n"
+    @bazel run --ui_event_filters=-info --noshow_progress //app:{{crate_name}}_cli
+    @printf "\033[0;32m> Application finished\033[0m\n"
+    @echo ""
+
+# Recheck the library's proofs incrementally and list open goals (gives no verdict)
+proof-dev:
+    @echo ""
+    @printf "\033[0;34m=== Rechecking Proofs Incrementally ===\033[0m\n"
+    @bazel run //lib:{{crate_name}}.dev
+    @printf "\033[0;32m> Incremental proof check finished; run just proof-check for the verdict\033[0m\n"
+    @echo ""
+
+# Auto-fix code style with the Rattle formatter
+code-format:
+    @echo ""
+    @printf "\033[0;34m=== Formatting Code ===\033[0m\n"
+    @scripts/rattle.sh format
+    @printf "\033[0;32m> Code formatted\033[0m\n"
+    @echo ""
+
+# Check code style and formatting (read-only)
+code-style:
+    @echo ""
+    @printf "\033[0;34m=== Checking Code Style ===\033[0m\n"
+    @scripts/rattle.sh format-check
+    @printf "\033[0;32m> Style checks passed\033[0m\n"
+    @echo ""
+
+# Type and borrow check every crate without checking proofs
+code-typecheck:
+    @echo ""
+    @printf "\033[0;34m=== Running Type Checks ===\033[0m\n"
+    @bazel build --output_groups=code //...
+    @printf "\033[0;32m> Type checks passed\033[0m\n"
+    @echo ""
+
+# Reject foreign code, inline assembly and unproved builds
+code-security:
+    @echo ""
+    @printf "\033[0;34m=== Running Security Checks ===\033[0m\n"
+    @semgrep --config config/semgrep-security/ --error --metrics=off .
+    @printf "\033[0;32m> Security checks passed: no foreign code, assembly or unproved builds\033[0m\n"
+    @echo ""
+
+# Check spelling in code and documentation
+code-spell:
+    @echo ""
+    @printf "\033[0;34m=== Checking Spelling ===\033[0m\n"
+    @codespell lib app tests scripts docker *.md MODULE.bazel -I config/codespell/ignore.txt
+    @printf "\033[0;32m> Spelling checks passed\033[0m\n"
+    @echo ""
+
+# Run Semgrep static analysis
+code-semgrep:
+    @echo ""
+    @printf "\033[0;34m=== Running Semgrep Static Analysis ===\033[0m\n"
+    @semgrep --config config/semgrep/ --error --metrics=off lib app scripts
+    @printf "\033[0;32m> Semgrep checks passed\033[0m\n"
+    @echo ""
+
+# Reject proof escape hatches: proved = False, unproved modules, axioms, holes
+code-proof-integrity:
+    @echo ""
+    @printf "\033[0;34m=== Checking Proof Integrity ===\033[0m\n"
+    @semgrep --config config/semgrep-proofs/ --error --metrics=off .
+    @printf "\033[0;32m> Proof integrity checks passed\033[0m\n"
+    @echo ""
+
+# Verify the Rattle toolchain checkout is the pinned, unmodified commit
+code-audit:
+    @echo ""
+    @printf "\033[0;34m=== Auditing Toolchain ===\033[0m\n"
+    @scripts/rattle.sh verify
+    @printf "\033[0;32m> Toolchain matches the pinned commit\033[0m\n"
+    @echo ""
+
+# Prove every crate, its tests and the executable
+proof-check:
+    @echo ""
+    @printf "\033[0;34m=== Checking Proofs ===\033[0m\n"
+    @bazel build //...
+    @printf "\033[0;32m> All proofs checked: every crate and the executable have a verdict\033[0m\n"
+    @echo ""
+
+# Run #[test] functions and the CLI black-box test
+test:
+    @echo ""
+    @printf "\033[0;34m=== Running Tests ===\033[0m\n"
+    @bazel test //...
+    @set -e; \
+        actual="$(bazel run --ui_event_filters=-info --noshow_progress //app:{{crate_name}}_cli)"; \
+        expected="$(cat tests/expected-output.txt)"; \
+        if [ "$actual" != "$expected" ]; then \
+            printf "\033[0;31mx CLI output mismatch\033[0m\n  expected: %s\n  actual:   %s\n" "$expected" "$actual"; \
+            exit 1; \
+        fi
+    @printf "\033[0;32m> Tests passed\033[0m\n"
+    @echo ""
+
+# Run ALL validation checks (verbose)
+ci:
+    #!/usr/bin/env bash
+    set -e
+    echo ""
+    printf "\033[0;34m=== Running CI Checks ===\033[0m\n"
+    echo ""
+    just check
+    just init
+    just code-format
+    just code-style
+    just code-typecheck
+    just code-security
+    just code-spell
+    just code-semgrep
+    just code-proof-integrity
+    just code-audit
+    just proof-check
+    just test
+    echo ""
+    printf "\033[0;32m> All CI checks passed\033[0m\n"
+    echo ""
+
+# Run ALL validation checks silently (only show output on errors)
+ci-quiet:
+    #!/usr/bin/env bash
+    set -e
+    printf "\033[0;34m=== Running CI Checks (Quiet Mode) ===\033[0m\n"
+    TMPFILE=$(mktemp)
+    trap 'rm -f "$TMPFILE"' EXIT
+    for step in check init code-format code-style code-typecheck code-security code-spell code-semgrep code-proof-integrity code-audit proof-check test; do
+        just "$step" > "$TMPFILE" 2>&1 || { printf "\033[0;31mx %s failed\033[0m\n" "$step"; cat "$TMPFILE"; exit 1; }
+        printf "\033[0;32m> %s passed\033[0m\n" "$step"
+    done
+    echo ""
+    printf "\033[0;32m> All CI checks passed\033[0m\n"
+    echo ""
+
+# Run just ci in a linux/amd64 container (Docker needs an AVX2 host and 32 GiB of memory)
+container-ci:
+    @echo ""
+    @printf "\033[0;34m=== Running CI in a linux/amd64 Container ===\033[0m\n"
+    @docker build --platform linux/amd64 -t {{project_name | lower}}-rattle-ci docker
+    @docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work {{project_name | lower}}-rattle-ci just ci
+    @printf "\033[0;32m> Container CI passed\033[0m\n"
+    @echo ""

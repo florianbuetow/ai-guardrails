@@ -1,0 +1,13 @@
+//! Verified core logic. Every function states its contract, and the build proves it.
+
+#[cfg(test)]
+mod tests;
+
+/// Returns the larger of `x` and `y`.
+#[rattlefmt::skip]
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}

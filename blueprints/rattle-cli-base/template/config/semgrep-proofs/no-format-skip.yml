@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.proofs.no-format-skip
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not exempt items from the formatter with #[rattlefmt::skip]. Its output is checked against a proved specification; skipped items lose that check.
+    pattern-regex: 'rattlefmt::skip'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

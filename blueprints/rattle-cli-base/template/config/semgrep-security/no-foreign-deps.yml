@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.security.no-foreign-deps
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not link foreign code through cc_deps or rust_deps. Foreign code makes the verdict conditional on axioms.
+    pattern-regex: '\b(cc_deps|rust_deps)\s*='
+    paths:
+      include:
+        - "BUILD.bazel"
+        - "*.bzl"

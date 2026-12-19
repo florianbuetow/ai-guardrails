@@ -1,0 +1,10 @@
+rules:
+  - id: rattle.no-rust-source-in-lib
+    languages: [generic]
+    severity: ERROR
+    message: >
+      The verified library must be written in .rt files. A .rs file is compiled in the Rust dialect, which proves only memory safety.
+    pattern-regex: '(?s).+'
+    paths:
+      include:
+        - "lib/**/*.rs"

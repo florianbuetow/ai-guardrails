@@ -1,0 +1,78 @@
+# Rattle CLI Base Template Configuration
+# Minimum Copier version required
+_min_copier_version: "9.0.0"
+
+# Template settings
+_subdirectory: template
+_templates_suffix: ".template"
+_answers_file: .copier-answers.yml
+
+# Exclude patterns (extend defaults)
+_exclude:
+  - ".git"
+  - "bazel-*"
+  - "vendor/"
+  - "reports/"
+
+# Skip if exists (never overwrite these on update)
+_skip_if_exists:
+  - "lib/src/"
+  - "lib/specs/"
+  - "lib/proofs/"
+  - "app/src/"
+  - "tests/"
+  - "data/input/"
+  - "data/output/"
+  - "scripts/"
+
+# Messages
+_message_before_copy: |
+  Creating Rattle project with full validation and proof-checking infrastructure.
+  Rattle runs only on x86-64 Linux with AVX2.
+
+_message_after_copy: |
+  Project {{project_name}} created successfully!
+
+  Next steps:
+    cd {{project_name}}
+    just init    # Fetch the pinned Rattle toolchain and bootstrap it (hours on first run)
+    just run     # Build, prove and run the project
+    just help    # See all available commands
+
+# Post-generation tasks
+_tasks:
+  - "git init -q"
+  - "mkdir -p .git/hooks && printf '%s\n' '#!/usr/bin/env sh' 'set -e' 'just ci-quiet' > .git/hooks/pre-commit"
+
+# Questions
+project_name:
+  type: str
+  help: Project name (e.g., my-rattle-tool)?
+  validator: >-
+    {% if not (project_name | regex_search('^[a-zA-Z0-9]([a-zA-Z0-9_.-]*[a-zA-Z0-9])?$')) %}
+    Invalid project name. Use letters, digits, -, _, . only.
+    {% endif %}
+
+crate_name:
+  type: str
+  help: Rattle library crate name (e.g., my_rattle_tool)?
+  default: "{{project_name | lower | replace('-', '_') | replace('.', '_')}}"
+  validator: >-
+    {% if not (crate_name | regex_search('^[a-z][a-z_0-9]*$')) %}
+    Invalid crate name. Use lowercase letters, digits and underscores, starting with a letter.
+    {% endif %}
+
+project_description:
+  type: str
+  help: Short description?
+  default: "A verified Rattle CLI application"
+
+author_name:
+  type: str
+  help: Author name?
+  default: ""
+
+author_email:
+  type: str
+  help: Author email?
+  default: ""

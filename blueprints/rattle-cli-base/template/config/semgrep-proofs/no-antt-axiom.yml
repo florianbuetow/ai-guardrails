@@ -1,0 +1,10 @@
+rules:
+  - id: rattle.proofs.no-antt-axiom
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not declare an AnTT axiom. Prove the statement as a lemma instead.
+    pattern-regex: '(^|\s)axiom\s'
+    paths:
+      include:
+        - "*.antt"

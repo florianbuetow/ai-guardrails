@@ -1,0 +1,44 @@
+# {{project_name}}
+
+{{project_description}}
+
+Written in [Rattle](https://github.com/anthropics/rattle), a Rust-like language whose compiler proves each function's contract down to the x86-64 executable. Rattle is a research preview: it is not security audited and has known holes, so do not use it for production.
+
+## Requirements
+
+- x86-64 Linux with AVX2, 16 GiB of memory (32 GiB to bootstrap), and about 10 GB of disk
+- git, gcc, [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`, and [rustup](https://rustup.rs)
+- [just](https://github.com/casey/just), [semgrep](https://semgrep.dev) and [codespell](https://github.com/codespell-project/codespell)
+
+On other hosts, `just container-ci` runs the pipeline in the linux/amd64 image from `docker/Dockerfile`. Docker then needs an AVX2-capable host and 32 GiB of memory.
+
+## Getting Started
+
+```sh
+just init    # Clone the pinned Rattle commit into vendor/ and bootstrap it (four to six hours the first time)
+just run     # Build, prove and run the CLI
+just ci      # Run every check
+```
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `just proof-dev` | Recheck the library's proofs incrementally and print open goals |
+| `just proof-check` | Prove every crate, its tests and the executable |
+| `just code-proof-integrity` | Reject `proved = False`, `unproved`, `axioms`, AnTT `axiom` and `?` holes |
+| `just code-security` | Reject foreign code, inline assembly and `--unproved` builds |
+| `just code-audit` | Verify `vendor/rattle` is the pinned, unmodified commit |
+| `just test` | Run `#[test]` functions and the CLI black-box test |
+
+Run `just help` for the full list.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `lib/` | The verified library: code and contracts in `src/`, AnTT specs in `specs/`, proofs in `proofs/` |
+| `app/` | The CLI entry point, in the Rust dialect |
+| `tests/expected-output.txt` | The CLI's expected output |
+| `config/` | Semgrep rule sets and the codespell ignore list |
+| `scripts/rattle.sh` | Toolchain pin, fetch, verification, bootstrap and formatter |

@@ -1,0 +1,10 @@
+rules:
+  - id: rattle.proofs.no-antt-holes
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not leave a ?hole in a proof. Answer the goal it stands for.
+    pattern-regex: '(^|[\s(=,{\[])\?[A-Za-z0-9_-]*(?=[\s)};,\]]|$)'
+    paths:
+      include:
+        - "*.antt"

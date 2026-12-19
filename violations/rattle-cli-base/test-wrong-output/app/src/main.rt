@@ -1,0 +1,11 @@
+#![dialect(Rust)]
+
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+fn main() -> io::Result<ExitCode> {
+    let larger = test_rattle_project::max(3, 2);
+    let text = format!("Hello, world! The larger of 3 and 7 is {larger}.\n");
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}

@@ -5,7 +5,7 @@ This file provides guidance to AI agents and AI-assisted development tools when 
 
 ## Repository Overview
 
-This repository contains Copier templates for Python, Java, Go, Elixir, C++, Rust, Kotlin, Scala, Clojure, TypeScript (React), TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
+This repository contains Copier templates for Python, Java, Go, Elixir, C++, Rust, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
 
 ## Core Coding Principles
 
@@ -95,6 +95,15 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Project structure: src/, tests/, scripts/, data/
 - Validation: rustfmt, clippy (pedantic+nursery+cargo), cargo check, cargo-geiger, cargo-machete, semgrep, codespell, cargo-deny, cargo-nextest, grcov
 - Conventions: Justfile workflow, anyhow+thiserror error handling, no .unwrap(), no #[allow(...)], no unsafe
+
+### The Rattle CLI Template (`blueprints/rattle-cli-base`)
+
+- [Rattle](https://github.com/anthropics/rattle) (research preview) on x86-64 Linux with AVX2: a Bazel module built against a pinned Rattle commit cloned into `vendor/rattle` and bootstrapped by `just init` (four to six hours, 32 GiB); `just container-ci` runs the pipeline in a linux/amd64 image
+- Project structure: lib/ (verified plain-Rattle library with src/, specs/, proofs/), app/ (Rust-dialect CLI), tests/, scripts/, config/, docker/, data/
+- Starter contract and proof are taken from Rattle's own proved test crate (`tests/programs/separate/a`)
+- Validation: Rattle formatter, type check without proofs, Semgrep code rules ported from the Rust template, security rules (no FFI, inline assembly or `--unproved` builds), codespell, proof-integrity rules (no `proved = False`, `unproved`, `axioms`, `proves_on_build = False`, AnTT `axiom` or `?` holes, `#[rattlefmt::skip]`), pinned toolchain audit, `proof-check` (every crate, its tests and the executable proved), `#[test]` runs and a CLI black-box test
+- No coverage or dependency-hygiene step: Rattle has neither tool nor package registry, so neither is faked
+- `just test-rattle-cli-base-contracts` (`tests/test_rattle.py`) renders the template and runs the static guardrails and their violations on any host; `just test-rattle-cli-base` runs the full baseline and every violation on x86-64 Linux, and `test-create` runs only the static guardrails elsewhere
 
 ### The C++ CLI Template (`blueprints/cpp-cli-base`)
 
@@ -261,7 +270,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

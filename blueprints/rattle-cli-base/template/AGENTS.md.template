@@ -1,0 +1,104 @@
+# AGENTS.md
+
+This file provides guidance to AI agents and AI-assisted development tools when working on this codebase.
+
+## Project Overview
+
+{{project_description}}
+
+- **Language**: Rattle, a Rust-like language whose contracts and proofs are written in AnTT
+- **Build system**: Bazel (through Bazelisk), with the Rattle toolchain pinned in `scripts/rattle.sh`
+- **Task runner**: Just (`justfile`)
+- **Platform**: x86-64 Linux with AVX2 only. On other hosts, run `just container-ci`
+
+Rattle is not Rust, Lean or Agda. Before writing any `.rt` or `.antt` file, read the skills shipped with the pinned toolchain:
+
+| To write | Read |
+|---|---|
+| Rattle code, contracts or proofs (`.rt`, `specs/`, `proofs/`) | `vendor/rattle/skills/rattle/SKILL.md`, then the AnTT skill |
+| AnTT definitions or proofs (`.antt`) | `vendor/rattle/skills/antt/SKILL.md` |
+
+`vendor/rattle` exists after `just init`. The language guide is `vendor/rattle/rattle/docs/GUIDE.md`.
+
+## Build & Test Commands
+
+- `just help` -- Show all available commands
+- `just init` -- Fetch the pinned Rattle commit and bootstrap the compiler (four to six hours the first time)
+- `just run` -- Build, prove and run the CLI
+- `just proof-dev` -- Recheck the library's proofs incrementally and print open goals (no verdict)
+- `just proof-check` -- Prove every crate, its tests and the executable
+- `just test` -- Run `#[test]` functions and the CLI black-box test
+- `just ci` -- Run the full CI pipeline
+- `just ci-quiet` -- Run CI silently (only show output on errors)
+- `just destroy` -- Remove build artifacts and reports (keeps `vendor/`)
+
+## Justfile Conventions
+- **Use `printf` for colored or formatted output** — never `echo` with ANSI escape sequences, as some terminals won't render colors with `echo`. Plain `echo ""` is acceptable only for blank-line spacing.
+- **Add an empty `@echo ""` line before and after each target's command block** to visually separate output between targets.
+- **The `help` target must be a dedicated recipe** with manually written `printf` lines that group related commands and order them by typical execution flow (setup → run → code quality → testing). Never use `just --list`.
+- **The default target (`_default`) must call `just help`.**
+- **Every target must end with a clear status message**: green (`\033[32m`) on success, red (`\033[31m`) on failure with `exit 1`.
+- **Composite targets (e.g. `ci`) must fail fast**: use `set -e` or `&&` chaining.
+- Use `bazel` and `scripts/rattle.sh` only -- never invoke `vendor/rattle/rattle/build/rattle` directly
+
+## General Coding Principles
+
+- **Do not preserve backward compatibility.** Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- **Choose the simplest implementation that fully meets the current requirements.** Avoid speculative abstractions, configuration, and indirection.
+- **Grow the system in layers.** Start from the smallest version that works end to end, and add each new capability on top of a product that already works.
+- **Keep components modular and concerns clearly separated.**
+- **Fail fast — never swallow errors.** Propagate errors and exit with code 1. No silent fallbacks, no `.unwrap_or()`, no `let _ =`.
+- **Never assume any default values anywhere.** Check for required values explicitly and fail if something is missing.
+- **Never suppress checks.** No `#[allow(...)]`, no `#[rattlefmt::skip]`, no proof escape hatch of any kind.
+
+## Proof Rules
+
+A passing build is the proof. The build fails unless AnTT checks every proof obligation.
+
+- Never get a pass by weakening an `ensures`, strengthening a `requires`, or deleting a contract.
+- Never add `proved = False`, `unproved`, `unproved_tests`, `axioms`, `proves_on_build = False`, an AnTT `axiom`, or a `?hole`. `just code-proof-integrity` rejects them.
+- Never link foreign code (`cc_deps`, `rust_deps`, `extern` blocks) or use inline assembly: foreign contracts are axioms, and `just code-security` rejects them.
+- Never build with `--unproved` outside your own scratch work: Rattle makes no guarantees for those builds.
+- If a claim cannot be proved, say which goal is open and why, instead of changing the claim.
+- `just proof-dev` is the edit loop. Open goals are normal; close them one at a time, copying names from the output.
+
+## Code Style & Conventions
+
+- `lib/` is the verified core: plain Rattle (no `#![dialect(Rust)]`, no `.rs` files), every public function with a contract, and `#[total]` where it does no IO.
+- `app/` is the CLI entry point in the Rust dialect, which proves memory safety. Keep logic in `lib/`, where it carries contracts.
+- Specifications live in `lib/specs/` and proofs in `lib/proofs/`, as `.antt` files only.
+- Use `?` or `match` for errors -- never `.unwrap()`, never an empty `.expect("")`.
+- Format with `just code-format`; the formatter's output is checked against a proved specification.
+
+### Project Structure
+
+```
+lib/src/       -- Verified library code and contracts (.rt), with #[test] functions in tests.rt
+lib/specs/     -- AnTT definitions that the contracts use
+lib/proofs/    -- AnTT proofs of the contracts
+app/src/       -- CLI entry point (Rust dialect)
+tests/         -- Expected CLI output for the black-box test
+config/        -- Semgrep rule sets (code, security, proofs) and codespell
+docker/        -- linux/amd64 environment for just container-ci
+scripts/       -- Toolchain management (rattle.sh)
+data/          -- Input/output data directories
+vendor/        -- Pinned Rattle checkout and bootstrapped compiler (git-ignored)
+```
+
+### CI Pipeline Order
+
+The CI pipeline runs checks in this order (fail-fast):
+1. `check` -- Tools, x86-64 Linux, AVX2 and memory
+2. `init` -- Fetch and bootstrap the pinned toolchain
+3. `code-format` -- Format `.rt` files
+4. `code-style` -- Check formatting
+5. `code-typecheck` -- Type and borrow check without proofs
+6. `code-security` -- No foreign code, assembly or unproved builds
+7. `code-spell` -- codespell spelling check
+8. `code-semgrep` -- Semgrep code rules
+9. `code-proof-integrity` -- No proof escape hatches
+10. `code-audit` -- Toolchain checkout is the pinned, unmodified commit
+11. `proof-check` -- Every crate, its tests and the executable are proved
+12. `test` -- `#[test]` functions and the CLI black-box test
+
+There is no coverage or dependency-hygiene step: Rattle has no coverage tool or package registry, so neither is faked.

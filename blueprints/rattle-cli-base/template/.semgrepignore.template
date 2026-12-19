@@ -1,0 +1,12 @@
+# Include .gitignore patterns
+:include .gitignore
+
+# Bazel output and the vendored toolchain
+bazel-*
+vendor/
+
+# Reports
+reports/
+
+# Rule definitions mention the patterns they forbid
+config/

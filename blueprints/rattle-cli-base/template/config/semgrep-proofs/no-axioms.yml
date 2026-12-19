@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.proofs.no-axioms
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not allow axioms in a rule. Every axiom is a fact assumed without proof and widens the trusted base.
+    pattern-regex: '\baxioms\s*='
+    paths:
+      include:
+        - "BUILD.bazel"
+        - "*.bzl"

@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-cfg-attr-allow
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Conditional lint suppression via #[cfg_attr(..., allow(...))] is not allowed. Fix the underlying issue so the code is valid in every configuration.
+    pattern-regex: 'cfg_attr\(.*allow\('
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

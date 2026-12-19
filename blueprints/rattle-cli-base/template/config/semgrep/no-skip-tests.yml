@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-skip-tests
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use #[ignore] to skip tests. Tests must either pass or fail.
+    pattern-regex: '#\[\s*ignore\b'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-expect-without-context
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use .expect() with an empty message. Use ? or give a message that explains why the value must be present.
+    pattern-regex: '\.expect\(\s*""\s*\)'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

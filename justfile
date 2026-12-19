@@ -63,6 +63,7 @@ help:
 	@printf "    %-36s %s\n" "cpp-3dgame-base" "C++ 3D game application"
 	@printf "    %-36s %s\n" "raspberry-pi-cpp-base" "64-bit Raspberry Pi C++ application"
 	@printf "    %-36s %s\n" "rust-cli-base" "Rust CLI application"
+	@printf "    %-36s %s\n" "rattle-cli-base" "Rattle verified CLI application (x86-64 Linux)"
 	@printf "    %-36s %s\n" "kotlin-cli-base" "Kotlin CLI application"
 	@printf "    %-36s %s\n" "scala-cli-base" "Scala CLI application"
 	@printf "    %-36s %s\n" "clojure-cli-base" "Clojure CLI application"
@@ -89,6 +90,7 @@ help:
 	@printf "  %-40s %s\n" "baseline-cpp-3dgame-base" "Generate C++ 3D game template and run just ci"
 	@printf "  %-40s %s\n" "baseline-raspberry-pi-cpp-base" "Generate Raspberry Pi C++ template and run container CI"
 	@printf "  %-40s %s\n" "baseline-rust-cli-base" "Generate Rust template and run just ci"
+	@printf "  %-40s %s\n" "baseline-rattle-cli-base" "Generate Rattle template and run just ci (x86-64 Linux)"
 	@printf "  %-40s %s\n" "baseline-kotlin-cli-base" "Generate Kotlin template and run just ci"
 	@printf "  %-40s %s\n" "baseline-scala-cli-base" "Generate Scala template and run just ci"
 	@printf "  %-40s %s\n" "baseline-clojure-cli-base" "Generate Clojure template and run just ci"
@@ -117,6 +119,8 @@ help:
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-contracts" "Test Raspberry Pi C++ render contracts without Docker"
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-base" "Run Raspberry Pi C++ container baseline + violation tests"
 	@printf "  %-40s %s\n" "test-rust-cli-base" "Run Rust baseline + violation tests"
+	@printf "  %-40s %s\n" "test-rattle-cli-base-contracts" "Test Rattle render contracts and static guardrails"
+	@printf "  %-40s %s\n" "test-rattle-cli-base" "Run Rattle baseline + violation tests (x86-64 Linux)"
 	@printf "  %-40s %s\n" "test-kotlin-cli-base" "Run Kotlin baseline + violation tests"
 	@printf "  %-40s %s\n" "test-scala-cli-base" "Run Scala baseline + violation tests"
 	@printf "  %-40s %s\n" "test-clojure-cli-base" "Run Clojure baseline + violation tests"
@@ -383,6 +387,12 @@ baseline-rust-cli-base:
 	@./tests/run-tests.sh rust-cli-base baseline && printf "\033[32m✓ rust-cli-base baseline passed\033[0m\n" || { printf "\033[31m✗ rust-cli-base baseline failed\033[0m\n"; exit 1; }
 	@echo ""
 
+# Generate Rattle template and run just ci (needs x86-64 Linux with AVX2)
+baseline-rattle-cli-base:
+	@echo ""
+	@./tests/run-tests.sh rattle-cli-base baseline && printf "\033[32m✓ rattle-cli-base baseline passed\033[0m\n" || { printf "\033[31m✗ rattle-cli-base baseline failed\033[0m\n"; exit 1; }
+	@echo ""
+
 # Generate Kotlin template and run just ci
 baseline-kotlin-cli-base:
 	@echo ""
@@ -599,6 +609,18 @@ test-rust-cli-base:
 	@./tests/run-tests.sh rust-cli-base && printf "\033[32m✓ rust-cli-base tests passed\033[0m\n" || { printf "\033[31m✗ rust-cli-base tests failed\033[0m\n"; exit 1; }
 	@echo ""
 
+# Test Rattle render contracts and static guardrails (any host)
+test-rattle-cli-base-contracts:
+	@echo ""
+	@python3 tests/test_rattle.py && printf "\033[32m✓ rattle-cli-base contracts passed\033[0m\n" || { printf "\033[31m✗ rattle-cli-base contracts failed\033[0m\n"; exit 1; }
+	@echo ""
+
+# Test the Rattle template (baseline + violations; needs x86-64 Linux with AVX2)
+test-rattle-cli-base:
+	@echo ""
+	@./tests/run-tests.sh rattle-cli-base && printf "\033[32m✓ rattle-cli-base tests passed\033[0m\n" || { printf "\033[31m✗ rattle-cli-base tests failed\033[0m\n"; exit 1; }
+	@echo ""
+
 # Test the Kotlin template (baseline + violations)
 test-kotlin-cli-base:
 	@echo ""
@@ -755,6 +777,11 @@ test-create:
         printf "\033[0;34mRunning generated CI for %s\033[0m\n" "$shortname"
         if [ "$template" = "raspberry-pi-cpp-base" ]; then
             ci_command=(python3 tests/test_raspberry_pi_cpp.py --baseline --generated-project "$target_dir")
+        elif [ "$template" = "rattle-cli-base" ] && [ "$(uname -sm)" != "Linux x86_64" ]; then
+            # Rattle's toolchain needs x86-64 Linux with AVX2 and a multi-hour bootstrap;
+            # elsewhere run the generated static guardrails, and test-rattle-cli-base covers the rest.
+            printf "\033[0;33mRattle toolchain needs x86-64 Linux: running static guardrails only\033[0m\n"
+            ci_command=(bash -c 'cd "$1" && git add -A && just code-spell && just code-semgrep && just code-security && just code-proof-integrity' _ "$target_dir")
         else
             ci_command=(bash -c 'cd "$1" && just ci' _ "$target_dir")
         fi
@@ -774,7 +801,7 @@ test-create:
     echo ""
 
 # Run all checks and all template tests
-ci-verbose: check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts code-spell code-semgrep code-shellcheck test-info test test-create
+ci-verbose: check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create
 	@echo ""
 	@printf "\033[32m✓ ci-verbose passed\033[0m\n"
 	@echo ""
@@ -789,7 +816,7 @@ ci:
     echo ""
     # Keep this list identical to ci-verbose's dependencies so both run the
     # exact same tests; only the output verbosity differs.
-    steps=(check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts code-spell code-semgrep code-shellcheck test-info test test-create)
+    steps=(check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create)
     for step in "${steps[@]}"; do
         printf "\033[0;34m▶ starting %s\033[0m\n" "$step"
         if output="$(just "$step" 2>&1)"; then

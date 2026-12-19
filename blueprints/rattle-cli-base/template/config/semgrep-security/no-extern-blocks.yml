@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.security.no-extern-blocks
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not declare extern blocks or foreign functions. Calls to foreign code take their declared contract as an axiom, and no theorem covers the resulting executable.
+    pattern-regex: '\bextern\s+"[A-Za-z]+"'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

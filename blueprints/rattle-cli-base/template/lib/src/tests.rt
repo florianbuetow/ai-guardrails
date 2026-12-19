@@ -1,0 +1,22 @@
+use super::*;
+
+fn check(condition: bool) {
+    if !condition {
+        abort();
+    }
+}
+
+#[test]
+fn picks_the_second_when_it_is_larger() {
+    check(max(3, 7) == 7);
+}
+
+#[test]
+fn picks_the_first_when_it_is_larger() {
+    check(max(9, 2) == 9);
+}
+
+#[test]
+fn keeps_equal_values() {
+    check(max(5, 5) == 5);
+}

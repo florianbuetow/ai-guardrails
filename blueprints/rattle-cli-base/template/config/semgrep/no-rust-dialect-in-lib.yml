@@ -1,0 +1,10 @@
+rules:
+  - id: rattle.no-rust-dialect-in-lib
+    languages: [generic]
+    severity: ERROR
+    message: >
+      The verified library must use plain Rattle. The Rust dialect proves only memory safety, so contracts in lib/ would lose their meaning.
+    pattern-regex: '#!\[\s*dialect\s*\(\s*Rust\s*\)'
+    paths:
+      include:
+        - "lib/**"

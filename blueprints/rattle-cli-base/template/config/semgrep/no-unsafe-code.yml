@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-unsafe-code
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use unsafe code in this CLI. Rattle can verify unsafe code, but only with handwritten separation-logic proofs; keep application code safe so the default proofs cover it.
+    pattern-regex: '\bunsafe\b'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

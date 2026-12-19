@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-allow-attributes
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use #[allow(...)] or #![allow(...)] to suppress warnings. Fix the underlying issue instead.
+    pattern-regex: '#!?\[\s*allow\s*\('
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

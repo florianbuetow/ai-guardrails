@@ -1,0 +1,14 @@
+rules:
+  - id: rattle.security.no-unproved-builds
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not build with --unproved. Rattle makes no guarantees for such builds, and even safe code can corrupt memory.
+    pattern-regex: '--unproved'
+    paths:
+      include:
+        - "justfile"
+        - "*.sh"
+        - "*.bazel"
+        - "*.bzl"
+        - ".bazelrc"

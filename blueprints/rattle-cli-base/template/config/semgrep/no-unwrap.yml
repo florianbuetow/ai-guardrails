@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-unwrap
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use .unwrap(). Propagate the error with ? or handle every case with match. A Rattle panic aborts the process, and AI agents must handle errors explicitly.
+    pattern-regex: '\.unwrap\(\)'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

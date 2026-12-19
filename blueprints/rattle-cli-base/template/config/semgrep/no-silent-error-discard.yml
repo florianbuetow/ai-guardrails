@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-silent-error-discard
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not silently discard values with let _ = expr. Handle the error, or state in a contract why the value is not needed.
+    pattern-regex: '\blet\s+_\s*='
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

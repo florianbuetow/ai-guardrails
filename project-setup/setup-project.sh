@@ -135,6 +135,9 @@ case "$TEMPLATE_NAME" in
   rust-cli-base)
     PROJECT_DESCRIPTION="A Rust CLI application"
     ;;
+  rattle-cli-base)
+    PROJECT_DESCRIPTION="A verified Rattle CLI application"
+    ;;
   kotlin-cli-base)
     PROJECT_DESCRIPTION="A Kotlin CLI application"
     ;;

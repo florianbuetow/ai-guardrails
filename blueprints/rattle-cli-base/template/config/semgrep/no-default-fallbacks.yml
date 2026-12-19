@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.no-default-fallbacks
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use .unwrap_or(), .unwrap_or_default() or .unwrap_or_else() as silent fallbacks. Handle the None/Err case explicitly with match, or propagate it with ?.
+    pattern-regex: '\.unwrap_or(_default|_else)?\('
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.proofs.no-unproved-modules
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not exempt modules with unproved or unproved_tests. The theorem would leave them out. Prove them instead.
+    pattern-regex: '\bunproved(_tests)?\s*='
+    paths:
+      include:
+        - "BUILD.bazel"
+        - "*.bzl"

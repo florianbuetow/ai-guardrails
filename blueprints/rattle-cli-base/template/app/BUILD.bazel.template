@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "{{crate_name}}_cli",
+    deps = [
+        "//lib:{{crate_name}}",
+        "@rattle//library/std",
+    ],
+)

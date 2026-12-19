@@ -1,0 +1,22 @@
+# Bazel output
+/bazel-*
+MODULE.bazel.lock
+
+# Pinned Rattle toolchain checkout and its bootstrap (see scripts/rattle.sh)
+/vendor/
+
+# Reports
+reports/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Copier
+.copier-answers.yml

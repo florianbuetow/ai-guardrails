@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.proofs.no-proved-false
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not set proved = False. It skips the crate's proofs and its dependencies' proofs. Prove the open goals instead.
+    pattern-regex: '\bproved\s*=\s*False\b'
+    paths:
+      include:
+        - "BUILD.bazel"
+        - "*.bzl"

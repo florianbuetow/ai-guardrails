@@ -1,0 +1,7 @@
+"""{{project_name}}: a Rattle module built against the pinned toolchain checkout in vendor/rattle."""
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "vendor/rattle/rattle",
+)

@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.security.no-inline-assembly
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not use inline assembly in this CLI. Assembly needs processor-specific proofs and a processor attribute that narrows the verdict.
+    pattern-regex: '\b(asm!|global_asm!|asm\s+fn\b)'
+    paths:
+      include:
+        - "*.rt"
+        - "*.rs"

@@ -1,0 +1,11 @@
+rules:
+  - id: rattle.proofs.no-deferred-proofs
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not set proves_on_build = False. Every build must check the crate's proofs.
+    pattern-regex: '\bproves_on_build\s*=\s*False\b'
+    paths:
+      include:
+        - "BUILD.bazel"
+        - "*.bzl"
