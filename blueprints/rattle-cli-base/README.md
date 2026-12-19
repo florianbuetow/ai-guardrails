@@ -44,6 +44,12 @@ blueprints/rattle-cli-base/
 
 The starter `max` contract and its proof come from Rattle's own proved test crate, `rattle/tests/programs/separate/a`.
 
+## Verification Status
+
+Verified on macOS arm64: the render, the four static recipes (`code-spell`, `code-semgrep`, `code-security`, `code-proof-integrity`) and their 23 violations, and `bazel build --nobuild //...` against the pinned Rattle commit, which analyzes all nine generated targets with the real Rattle rules.
+
+Not yet verified: compiling and proving the `.rt` sources, the five toolchain violations (`code-style`, `code-typecheck`, `proof-check`, `test`, `code-audit`) and the baseline `just ci`. These need `just test-rattle-cli-base` on x86-64 Linux with AVX2.
+
 ## Testing
 
 - `just test-rattle-cli-base-contracts` renders the template and runs the static guardrails and their violations on any host.
