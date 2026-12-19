@@ -260,6 +260,22 @@ ci-quiet:
 container-ci:
     @echo ""
     @printf "\033[0;34m=== Running CI in a linux/amd64 Container ===\033[0m\n"
+    @if ! command -v docker >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: docker is missing\033[0m\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @engine_arch="$(docker info 2>/dev/null | awk '/Architecture:/ { print $2 }')"; \
+    if [ "$engine_arch" != "x86_64" ]; then \
+        printf "\033[0;31mx Error: the Docker engine is '%s', but Rattle needs an x86_64 engine with AVX2\033[0m\n" "$engine_arch"; \
+        printf "  Emulated amd64 containers on an arm64 engine do not report AVX2.\n"; \
+        printf "  On Apple Silicon, install qemu and start an x86_64 VM, e.g.:\n"; \
+        printf "    brew install qemu lima-additional-guestagents\n"; \
+        printf "    colima start --profile rattle --arch x86_64 --cpu-type max --cpu 12 --memory 36 --disk 60\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m> Docker engine is x86_64\033[0m\n"
     @docker build --platform linux/amd64 -t {{project_name | lower}}-rattle-ci docker
     @docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work {{project_name | lower}}-rattle-ci just ci
     @printf "\033[0;32m> Container CI passed\033[0m\n"
