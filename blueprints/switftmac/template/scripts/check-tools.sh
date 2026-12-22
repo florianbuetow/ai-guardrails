@@ -20,7 +20,7 @@ while IFS=$'\t' read -r name expected kind url checksum; do
         gitleaks) output="$(.tools/bin/gitleaks version)" ;;
         *) output="$(".tools/bin/$name" --version)" ;;
     esac
-    if ! printf '%s\n' "$output" | grep -Eq "(^|[^0-9.])v?${expected//./\\.}([^0-9.]|$)"; then
+    if ! grep -Eq "(^|[^0-9.])v?${expected//./\\.}([^0-9.]|$)" <<<"$output"; then
         printf 'Wrong %s version; expected %s, found %s\n' "$name" "$expected" "$output" >&2
         exit 1
     fi

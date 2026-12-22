@@ -87,17 +87,17 @@ for source in "${sources[@]}"; do
         case "$token" in
             '' | .* | \#* | *:) ;;
             *)
-                if printf '%s' "$token" | grep -q '[A-Z]'; then
+                if grep -q '[A-Z]' <<<"$token"; then
                     if ! grep -qx "$token" "$macros"; then
                         report "$source" "$line_number" "'$token' is not lowercase and is not a macro from include/*.inc"
                     fi
-                elif printf '%s' "$token" | grep -qv '^[a-z][a-z0-9._]*$'; then
+                elif grep -qv '^[a-z][a-z0-9._]*$' <<<"$token"; then
                     report "$source" "$line_number" "mnemonic '$token' must be lowercase"
                 fi
                 ;;
         esac
 
-        if printf '%s' "$code" | grep -qE '(^|[^A-Za-z0-9_])(X|W)[0-9]+([^A-Za-z0-9_]|$)'; then
+        if grep -qE '(^|[^A-Za-z0-9_])(X|W)[0-9]+([^A-Za-z0-9_]|$)' <<<"$code"; then
             report "$source" "$line_number" "register names must be lowercase"
         fi
     done

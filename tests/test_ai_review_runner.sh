@@ -393,7 +393,7 @@ test_shell_only_and_help_needs_no_provider_auth() {
 		assert_contains "$output" "$expected"
 	done
 	assert_contains "$output" 'disabled specialist (disabled)'
-	if find "$project/fake-log" -mindepth 1 -print -quit | grep -q .; then
+	if [ -n "$(find "$project/fake-log" -mindepth 1 -print -quit)" ]; then
 		fail 'help invoked a provider CLI'
 	fi
 }
@@ -407,7 +407,7 @@ test_registry_rejects_unknown_provider_and_agent() {
 	assert_contains "$project/provider.txt" 'unknown'
 	run_review "$project" 1 "$project/agent.txt" run codex global unknown
 	assert_contains "$project/agent.txt" 'unknown'
-	if find "$project/fake-log" -mindepth 1 -print -quit | grep -q .; then
+	if [ -n "$(find "$project/fake-log" -mindepth 1 -print -quit)" ]; then
 		fail 'invalid registry selection invoked a provider CLI'
 	fi
 }
@@ -429,7 +429,7 @@ test_recursive_prompt_expansion_and_template_failures() {
 	printf 'BROKEN {{missing}}\n' >"$project/config/ai-review/prompts/security.md"
 	run_review "$project" 1 "$project/missing.txt" run codex global security
 	assert_contains "$project/missing.txt" missing
-	if find "$project/fake-log" -mindepth 1 -print -quit | grep -q .; then
+	if [ -n "$(find "$project/fake-log" -mindepth 1 -print -quit)" ]; then
 		fail 'missing prompt fragment invoked a provider CLI'
 	fi
 
@@ -505,7 +505,7 @@ test_all_provider_envelopes_and_models() {
 			input="$(review_input_from_prompt "$call/prompt")"
 			assigned="$(printf '%s\n' "$input" | jq -r .report_path)"
 			[ -s "$assigned" ] || fail "$provider did not write assigned Markdown report: $assigned"
-			if ! basename "$assigned" | grep -Eq "^[0-9]{14}_${provider}_(reviews|verifications)_security_ai-review\.[A-Za-z0-9]{6}\.md$"; then
+			if ! grep -Eq "^[0-9]{14}_${provider}_(reviews|verifications)_security_ai-review\.[A-Za-z0-9]{6}\.md$" <<<"$(basename "$assigned")"; then
 				fail "$provider received a noncanonical Markdown report path: $assigned"
 			fi
 			case "$provider" in

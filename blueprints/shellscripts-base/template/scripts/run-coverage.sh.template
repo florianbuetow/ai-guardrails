@@ -18,7 +18,9 @@ esac
 
 mkdir -p reports/coverage
 # ShellSpec 0.28.1 uses color values internally to enforce the threshold.
-shellspec \
+# Kcov 44 asks git for the last commit and ShellSpec aborts on git's error in a repository without
+# commits, so the repository is hidden from this subprocess.
+GIT_DIR=/dev/null shellspec \
   --color \
   --fail-no-examples \
   --kcov \

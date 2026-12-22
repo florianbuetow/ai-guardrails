@@ -39,7 +39,7 @@ case "$1" in
             printf '\033[31m✗ Error: GCC 14 is required, found %s\033[0m\n' "$(gcc -dumpversion)" >&2
             exit 1
         fi
-        if ! clang++ --version | head -1 | grep -Eq 'version 19\.'; then
+        if ! grep -Eq 'version 19\.' < <(clang++ --version | head -1); then
             printf '\033[31m✗ Error: Clang 19 is required, found %s\033[0m\n' "$(clang++ --version | head -1)" >&2
             exit 1
         fi

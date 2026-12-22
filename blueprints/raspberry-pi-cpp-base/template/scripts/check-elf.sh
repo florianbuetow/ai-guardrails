@@ -24,7 +24,7 @@ require_text() {
     haystack=$1
     pattern=$2
     description=$3
-    if ! printf '%s\n' "$haystack" | grep -Eq "$pattern"; then
+    if ! grep -Eq "$pattern" <<<"$haystack"; then
         printf 'ELF validation failed: %s\n' "$description" >&2
         exit 1
     fi
@@ -34,7 +34,7 @@ reject_text() {
     haystack=$1
     pattern=$2
     description=$3
-    if printf '%s\n' "$haystack" | grep -Eq "$pattern"; then
+    if grep -Eq "$pattern" <<<"$haystack"; then
         printf 'ELF validation failed: %s\n' "$description" >&2
         exit 1
     fi

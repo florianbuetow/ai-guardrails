@@ -280,11 +280,11 @@ if ! just --justfile "$just_candidate" --working-directory "$PWD" --summary >"$w
   fail "the resulting justfile is invalid"
 fi
 for required_recipe in ci-ai ci-ai-codex ci-ai-claude ci-ai-grok; do
-  if ! tr ' ' '\n' <"$work_dir/summary" | grep -qxF "$required_recipe"; then
+  if ! grep -qxF "$required_recipe" < <(tr ' ' '\n' <"$work_dir/summary"); then
     fail "the resulting justfile does not expose required recipe: $required_recipe"
   fi
 done
-if tr ' ' '\n' <"$work_dir/summary" | grep -qxF 'ci-ai-help'; then
+if grep -qxF 'ci-ai-help' < <(tr ' ' '\n' <"$work_dir/summary"); then
   fail "the resulting justfile unexpectedly exposes removed recipe: ci-ai-help"
 fi
 

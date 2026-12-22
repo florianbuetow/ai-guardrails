@@ -6,11 +6,4 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-case "$1" in
-  *.bats)
-    shellcheck --shell=bats --severity=style --external-sources --source-path=SCRIPTDIR "$1"
-    ;;
-  *)
-    shellcheck --severity=style --external-sources --source-path=SCRIPTDIR "$1"
-    ;;
-esac
+shellcheck --severity=style --external-sources --source-path=SCRIPTDIR "$1"

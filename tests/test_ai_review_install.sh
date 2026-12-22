@@ -96,11 +96,11 @@ assert_installed_layout() {
     fail "installed AI review targets do not match the supported providers"
   fi
   for recipe in "${REQUIRED_RECIPES[@]}"; do
-    if ! printf '%s\n' "$summary" | tr ' ' '\n' | grep -qxF "$recipe"; then
+    if ! grep -qxF "$recipe" < <(printf '%s\n' "$summary" | tr ' ' '\n'); then
       fail "missing installed recipe: $recipe"
     fi
   done
-  if printf '%s\n' "$summary" | tr ' ' '\n' | grep -qxF ci-ai-help; then
+  if grep -qxF ci-ai-help < <(printf '%s\n' "$summary" | tr ' ' '\n'); then
     fail "removed ci-ai-help recipe is still present"
   fi
 }

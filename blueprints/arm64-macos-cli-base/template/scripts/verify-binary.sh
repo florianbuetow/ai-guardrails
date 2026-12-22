@@ -139,7 +139,7 @@ check_structure() {
         printf "  minimum macOS: %s\n" "$minos"
     fi
 
-    if otool -l "$binary" | grep -q LC_LOAD_WEAK_DYLIB; then
+    if grep -q LC_LOAD_WEAK_DYLIB < <(otool -l "$binary"); then
         printf "\033[31m✗ binary carries a weak dylib load command\033[0m\n" >&2
         findings=$((findings + 1))
     else
