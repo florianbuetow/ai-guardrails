@@ -106,6 +106,7 @@ class RattleBlueprintTests(unittest.TestCase):
         for relative in (
             "MODULE.bazel",
             ".bazelversion",
+            ".bazelignore",
             "lib/BUILD.bazel",
             "lib/src/lib.rt",
             "lib/src/tests.rt",
@@ -115,7 +116,8 @@ class RattleBlueprintTests(unittest.TestCase):
             "app/src/main.rt",
             "tests/expected-output.txt",
             "scripts/rattle.sh",
-            "docker/Dockerfile",
+            "scripts/provision-vm.sh",
+            "scripts/vm-ci.sh",
             ".git/hooks/pre-commit",
         ):
             self.assertTrue((self.project / relative).is_file(), relative)

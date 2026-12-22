@@ -24,7 +24,7 @@ fail() {
 }
 
 check_host() {
-    [ "$(uname -s)" = "Linux" ] || fail "Rattle runs only on Linux; this host is $(uname -s). Use 'just container-ci' on an x86-64 Docker host."
+    [ "$(uname -s)" = "Linux" ] || fail "Rattle runs only on Linux; this host is $(uname -s). On Apple Silicon macOS, 'just vm-ci' runs it in an x86-64 Colima container."
     [ "$(uname -m)" = "x86_64" ] || fail "Rattle runs only on x86-64; this host is $(uname -m)."
     grep -qw avx2 /proc/cpuinfo || fail "Rattle needs a processor with AVX2."
     local memory_kib

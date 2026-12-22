@@ -4,7 +4,7 @@ Copier template for verified CLI applications in [Rattle](https://github.com/ant
 
 ## Requirements
 
-Rattle runs only on x86-64 Linux with AVX2. `just init` clones the pinned Rattle commit (`3237c14`, set in `scripts/rattle.sh`) into `vendor/rattle` and bootstraps the compiler, which takes four to six hours with 32 GiB of memory. `just container-ci` runs the same pipeline in the linux/amd64 image from `docker/Dockerfile`.
+Rattle runs only on x86-64 Linux with AVX2. `just init` clones the pinned Rattle commit (`3237c14`, set in `scripts/rattle.sh`) into `vendor/rattle` and bootstraps the compiler, which takes four to six hours with 32 GiB of memory. On Apple Silicon macOS, `just vm-ci` runs the same pipeline in an x86-64 container of a Colima VM, through Rosetta.
 
 ## Validation Tools
 
@@ -31,14 +31,15 @@ blueprints/rattle-cli-base/
 ├── README.md
 └── template/
     ├── MODULE.bazel.template      # bazel_dep on rattle, local_path_override to vendor/rattle/rattle
-    ├── .bazelversion, .bazelrc
+    ├── .bazelversion, .bazelrc, .bazelignore
     ├── justfile.template
     ├── AGENTS.md.template, README.md.template
     ├── lib/                       # Verified library: src/ (contracts, #[test]s), specs/, proofs/
     ├── app/                       # CLI entry point in the Rust dialect
     ├── tests/expected-output.txt
     ├── scripts/rattle.sh          # Toolchain pin, fetch, verify, bootstrap, formatter
-    ├── docker/Dockerfile          # linux/amd64 CI image with pinned tools
+    ├── scripts/provision-vm.sh    # Pinned tools for the x86-64 Colima container
+    ├── scripts/vm-ci.sh           # Runs just ci inside the container
     └── config/                    # semgrep/, semgrep-security/, semgrep-proofs/, codespell/
 ```
 

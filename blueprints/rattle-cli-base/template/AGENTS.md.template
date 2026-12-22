@@ -9,7 +9,7 @@ This file provides guidance to AI agents and AI-assisted development tools when 
 - **Language**: Rattle, a Rust-like language whose contracts and proofs are written in AnTT
 - **Build system**: Bazel (through Bazelisk), with the Rattle toolchain pinned in `scripts/rattle.sh`
 - **Task runner**: Just (`justfile`)
-- **Platform**: x86-64 Linux with AVX2 only. On other hosts, run `just container-ci`
+- **Platform**: x86-64 Linux with AVX2 only. On Apple Silicon macOS, run `just vm-ci` (x86-64 container in a Colima VM, through Rosetta)
 
 Rattle is not Rust, Lean or Agda. Before writing any `.rt` or `.antt` file, read the skills shipped with the pinned toolchain:
 
@@ -79,8 +79,7 @@ lib/proofs/    -- AnTT proofs of the contracts
 app/src/       -- CLI entry point (Rust dialect)
 tests/         -- Expected CLI output for the black-box test
 config/        -- Semgrep rule sets (code, security, proofs) and codespell
-docker/        -- linux/amd64 environment for just container-ci
-scripts/       -- Toolchain management (rattle.sh)
+scripts/       -- Toolchain management (rattle.sh) and the Colima container CI (provision-vm.sh, vm-ci.sh)
 data/          -- Input/output data directories
 vendor/        -- Pinned Rattle checkout and bootstrapped compiler (git-ignored)
 ```

@@ -91,6 +91,13 @@ just init
 just run
 ```
 
+On Apple Silicon macOS, `just vm-ci` runs the same pipeline, bootstrap included, in an x86-64 container of a Colima VM through Rosetta (`brew install colima`; the VM takes 36 GiB of memory):
+
+```bash
+cd my-rattle-project
+just vm-ci
+```
+
 **Kotlin CLI:**
 
 ```bash
@@ -214,7 +221,7 @@ for the commands and configuration.
 | [**cpp-3dgame-base**](blueprints/cpp-3dgame-base/) | C++23 | 3D game apps with [CMake](https://cmake.org/), [clang-format](https://clang.llvm.org/docs/ClangFormat.html), [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [cppcheck](https://github.com/danmar/cppcheck), [flawfinder](https://github.com/david-a-wheeler/flawfinder), [GoogleTest](https://github.com/google/googletest) |
 | [**raspberry-pi-cpp-base**](blueprints/raspberry-pi-cpp-base/) | C++20, Linux ARM64 | Raspberry Pi apps with GCC and Clang builds, CMake/Ninja, Docker, NEON-ready interfaces, architecture checks, static analysis, sanitizers, coverage, CLI and installed-artifact tests |
 | [**rust-cli-base**](blueprints/rust-cli-base/) | Rust 2024 | CLI apps with [clippy](https://github.com/rust-lang/rust-clippy), [cargo-geiger](https://github.com/geiger-rs/cargo-geiger), [cargo-machete](https://github.com/bnjbvr/cargo-machete), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [cargo-nextest](https://github.com/nextest-rs/nextest), [grcov](https://github.com/mozilla/grcov) |
-| [**rattle-cli-base**](blueprints/rattle-cli-base/) | Rattle | Verified CLIs on x86-64 Linux: Bazel proof checking down to the executable ([Rattle](https://github.com/anthropics/rattle), AnTT), proof-integrity and FFI rules, the Rattle formatter, a pinned toolchain audit, and `#[test]` runs |
+| [**rattle-cli-base**](blueprints/rattle-cli-base/) | Rattle | Verified CLIs on x86-64 Linux, or on Apple Silicon macOS through `just vm-ci` (Colima with Rosetta): Bazel proof checking down to the executable ([Rattle](https://github.com/anthropics/rattle), AnTT), proof-integrity and FFI rules, the Rattle formatter, a pinned toolchain audit, and `#[test]` runs |
 | [**kotlin-cli-base**](blueprints/kotlin-cli-base/) | Kotlin 2.1+ | CLI apps with [Gradle](https://gradle.org/), [ktlint](https://pinterest.github.io/ktlint/), [detekt](https://detekt.dev/), [Kover](https://github.com/Kotlin/kotlinx-kover), [Konsist](https://docs.konsist.lemonappdev.com/), [JUnit 5](https://junit.org/) |
 | [**scala-cli-base**](blueprints/scala-cli-base/) | Scala 3.3 LTS | CLI apps with [sbt](https://www.scala-sbt.org/), [Scalafmt](https://scalameta.org/scalafmt/), [Scalafix](https://scalacenter.github.io/scalafix/), [WartRemover](https://www.wartremover.org/), [MUnit](https://scalameta.org/munit/), [ArchUnit](https://www.archunit.org/), and [scoverage](https://github.com/scoverage/sbt-scoverage) |
 | [**clojure-cli-base**](blueprints/clojure-cli-base/) | Clojure 1.12+ | CLI apps with Clojure CLI, `deps.edn`, [tools.build](https://clojure.org/guides/tools_build), [cljfmt](https://github.com/weavejester/cljfmt), [clj-kondo](https://github.com/clj-kondo/clj-kondo), [Eastwood](https://github.com/jonase/eastwood), [Malli](https://github.com/metosin/malli), [Kaocha](https://github.com/lambdaisland/kaocha), and [test.check](https://github.com/clojure/test.check) |

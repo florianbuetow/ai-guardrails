@@ -98,8 +98,8 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 
 ### The Rattle CLI Template (`blueprints/rattle-cli-base`)
 
-- [Rattle](https://github.com/anthropics/rattle) (research preview) on x86-64 Linux with AVX2: a Bazel module built against a pinned Rattle commit cloned into `vendor/rattle` and bootstrapped by `just init` (four to six hours, 32 GiB); `just container-ci` runs the pipeline in a linux/amd64 image
-- Project structure: lib/ (verified plain-Rattle library with src/, specs/, proofs/), app/ (Rust-dialect CLI), tests/, scripts/, config/, docker/, data/
+- [Rattle](https://github.com/anthropics/rattle) (research preview) on x86-64 Linux with AVX2: a Bazel module built against a pinned Rattle commit cloned into `vendor/rattle` and bootstrapped by `just init` (four to six hours, 32 GiB); on Apple Silicon macOS, `just vm-ci` runs the pipeline in an x86-64 container of a Colima VM through Rosetta
+- Project structure: lib/ (verified plain-Rattle library with src/, specs/, proofs/), app/ (Rust-dialect CLI), tests/, scripts/, config/, data/
 - Starter contract and proof are taken from Rattle's own proved test crate (`tests/programs/separate/a`)
 - Validation: Rattle formatter, type check without proofs, Semgrep code rules ported from the Rust template, security rules (no FFI, inline assembly or `--unproved` builds), codespell, proof-integrity rules (no `proved = False`, `unproved`, `axioms`, `proves_on_build = False`, AnTT `axiom` or `?` holes, `#[rattlefmt::skip]`), pinned toolchain audit, `proof-check` (every crate, its tests and the executable proved), `#[test]` runs and a CLI black-box test
 - No coverage or dependency-hygiene step: Rattle has neither tool nor package registry, so neither is faked

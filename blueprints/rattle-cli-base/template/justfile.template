@@ -67,7 +67,7 @@ help:
     @printf "  %-40s %s\n" "test" "Run #[test] functions and the CLI black-box test"
     @printf "  %-40s %s\n" "ci" "Run ALL validation checks (verbose)"
     @printf "  %-40s %s\n" "ci-quiet" "Run ALL validation checks silently"
-    @printf "  %-40s %s\n" "container-ci" "Run just ci in a linux/amd64 container"
+    @printf "  %-40s %s\n" "vm-ci" "Run just ci in an x86-64 Colima container"
     @echo ""
 
 # Check prerequisites and the host
@@ -167,7 +167,7 @@ code-security:
 code-spell:
     @echo ""
     @printf "\033[0;34m=== Checking Spelling ===\033[0m\n"
-    @codespell lib app tests scripts docker *.md MODULE.bazel -I config/codespell/ignore.txt
+    @codespell lib app tests scripts *.md MODULE.bazel -I config/codespell/ignore.txt
     @printf "\033[0;32m> Spelling checks passed\033[0m\n"
     @echo ""
 
@@ -256,27 +256,39 @@ ci-quiet:
     printf "\033[0;32m> All CI checks passed\033[0m\n"
     echo ""
 
-# Run just ci in a linux/amd64 container (Docker needs an AVX2 host and 32 GiB of memory)
-container-ci:
+# Run just ci in an x86-64 container of a Colima VM (Rosetta; needs 36 GiB of memory for the VM)
+vm-ci:
     @echo ""
-    @printf "\033[0;34m=== Running CI in a linux/amd64 Container ===\033[0m\n"
-    @if ! command -v docker >/dev/null 2>&1; then \
-        printf "\033[0;31mx Error: docker is missing\033[0m\n"; \
+    @printf "\033[0;34m=== Running CI in an x86-64 Colima container ===\033[0m\n"
+    @if ! command -v colima >/dev/null 2>&1; then \
+        printf "\033[0;31mx Error: colima is missing\033[0m\n"; \
+        printf "  Install with: brew install colima\n"; \
         echo ""; \
         exit 1; \
     fi
-    @engine_arch="$(docker info 2>/dev/null | awk '/Architecture:/ { print $2 }')"; \
-    if [ "$engine_arch" != "x86_64" ]; then \
-        printf "\033[0;31mx Error: the Docker engine is '%s', but Rattle needs an x86_64 engine with AVX2\033[0m\n" "$engine_arch"; \
-        printf "  Emulated amd64 containers on an arm64 engine do not report AVX2.\n"; \
-        printf "  On Apple Silicon, install qemu and start an x86_64 VM, e.g.:\n"; \
-        printf "    brew install qemu lima-additional-guestagents\n"; \
-        printf "    colima start --profile rattle --arch x86_64 --cpu-type max --cpu 12 --memory 36 --disk 60\n"; \
+    @if [ "$(uname -sm)" != "Darwin arm64" ]; then \
+        printf "\033[0;31mx Error: vm-ci needs Rosetta on Apple Silicon macOS, not %s\033[0m\n" "$(uname -sm)"; \
         echo ""; \
         exit 1; \
     fi
-    @printf "\033[0;32m> Docker engine is x86_64\033[0m\n"
-    @docker build --platform linux/amd64 -t {{project_name | lower}}-rattle-ci docker
-    @docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work {{project_name | lower}}-rattle-ci just ci
-    @printf "\033[0;32m> Container CI passed\033[0m\n"
+    @case "$PWD" in *[[:space:]]*) printf "\033[0;31mx Error: the project path must not contain spaces: %s\033[0m\n" "$PWD"; exit 1 ;; esac
+    @if ! colima status --profile rattle >/dev/null 2>&1; then \
+        colima start --profile rattle --vm-type vz --vz-rosetta --arch aarch64 --cpu 12 --memory 36 --disk 60 \
+            --runtime containerd --mount "$PWD"; \
+    fi
+    @if ! colima nerdctl --profile rattle -- container inspect rattle-ci >/dev/null 2>&1; then \
+        colima nerdctl --profile rattle -- run --detach --name rattle-ci --platform linux/amd64 \
+            --volume "$PWD:$PWD:ro" ubuntu:24.04 sleep infinity; \
+    fi
+    @colima nerdctl --profile rattle -- start rattle-ci >/dev/null
+    @if ! colima nerdctl --profile rattle -- exec rattle-ci test -f "$PWD/justfile"; then \
+        printf "\033[0;31mx Error: the rattle-ci container does not mount %s\033[0m\n" "$PWD"; \
+        printf "  Recreate the VM with this project mounted: colima delete --profile rattle && just vm-ci\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @colima nerdctl --profile rattle -- exec rattle-ci bash "$PWD/scripts/provision-vm.sh"
+    @colima nerdctl --profile rattle -- exec --user rattle --env HOME=/home/rattle rattle-ci \
+        bash "$PWD/scripts/vm-ci.sh" "$PWD" "{{project_name}}"
+    @printf "\033[0;32m> VM CI passed\033[0m\n"
     @echo ""

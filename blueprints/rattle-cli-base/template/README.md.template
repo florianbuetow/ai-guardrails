@@ -10,7 +10,7 @@ Written in [Rattle](https://github.com/anthropics/rattle), a Rust-like language 
 - git, gcc, [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`, and [rustup](https://rustup.rs)
 - [just](https://github.com/casey/just), [semgrep](https://semgrep.dev) and [codespell](https://github.com/codespell-project/codespell)
 
-On other hosts, `just container-ci` runs the pipeline in the linux/amd64 image from `docker/Dockerfile`. Docker then needs an AVX2-capable host and 32 GiB of memory.
+On Apple Silicon macOS (15 or later, where Rosetta provides AVX2), `just vm-ci` starts a Colima VM (`rattle` profile, 36 GiB) with Rosetta, creates an x86-64 Ubuntu container in it, provisions the pinned tools with `scripts/provision-vm.sh`, and runs `just ci` there. It needs `brew install colima`.
 
 ## Getting Started
 
