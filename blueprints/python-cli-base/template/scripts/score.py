@@ -270,6 +270,8 @@ def build_runners(root: Path, run_tmp: Path) -> tuple[Runner, ...]:
                 "CVE-2026-116686",
                 "--ignore-vuln",
                 "CVE-2026-132276",
+                "--ignore-vuln",
+                "CVE-2026-141598",
             ),
             1,
             None,

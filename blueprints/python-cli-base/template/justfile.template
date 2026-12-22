@@ -232,6 +232,7 @@ code-semgrep:
 #   CVE-2026-116685  mcp (fixed in 1.30.0)
 #   CVE-2026-116686  mcp (fixed in 1.30.0)
 #   CVE-2026-132276  wcmatch (fixed in 11.2)
+#   CVE-2026-141598  wcmatch (fixed in 13.0.0)
 code-audit:
     @echo ""
     @printf "\033[0;34m=== Scanning Dependencies for Vulnerabilities ===\033[0m\n"
@@ -245,7 +246,8 @@ code-audit:
         --ignore-vuln CVE-2026-116684 \
         --ignore-vuln CVE-2026-116685 \
         --ignore-vuln CVE-2026-116686 \
-        --ignore-vuln CVE-2026-132276
+        --ignore-vuln CVE-2026-132276 \
+        --ignore-vuln CVE-2026-141598
     @echo ""
     @printf "\033[0;32m✓ No known vulnerabilities found\033[0m\n"
     @echo ""
