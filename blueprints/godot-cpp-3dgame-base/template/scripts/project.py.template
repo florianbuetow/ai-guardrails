@@ -152,7 +152,7 @@ def main(action):
     elif action == "test-integration":
         smoke()
     elif action == "test-render":
-        godot("--fixed-fps", "60", "--", "--render-test", marker="GODOT_RENDER_OK")
+        godot("--audio-driver", "Dummy", "--fixed-fps", "60", "--", "--render-test", marker="GODOT_RENDER_OK")
     elif action == "test-unit":
         run("ctest", "--test-dir", DEBUG, "--no-tests=error", "--output-on-failure")
     elif action == "test-sanitize":
