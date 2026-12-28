@@ -37,7 +37,10 @@ def check():
 
 def build(mode):
     flags = ["-DCMAKE_CXX_COMPILER=clang++", "-DCMAKE_C_COMPILER=clang"] if HOST == "Linux" else []
-    run("cmake", "--preset", mode, *flags)
+    # Ninja tracks CMake inputs. Reconfiguring unconditionally regenerates
+    # every binding even when only one gameplay file changed.
+    if not (ROOT / "build" / mode / "build.ninja").is_file():
+        run("cmake", "--preset", mode, *flags)
     run("cmake", "--build", "--preset", mode)
 
 
@@ -144,6 +147,8 @@ def main(action):
         run(EDITOR, *(["--editor"] if action == "editor" else []), cwd=GAME)
     elif action == "godot-import":
         import_game()
+    elif action == "test-editor":
+        godot("--headless", "--editor", "--quit-after", "10", "res://main.tscn")
     elif action == "test-integration":
         smoke()
     elif action == "test-render":

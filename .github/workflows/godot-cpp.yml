@@ -54,4 +54,4 @@ jobs:
         shell: bash
         run: |
           python scripts/project.py init
-          just test-unit test-sanitize test-integration test-export
+          just test-unit test-sanitize test-editor test-integration test-export

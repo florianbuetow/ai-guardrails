@@ -12,6 +12,6 @@ Run `just init` from the generated project. Allow several GB of space and networ
 
 ## Verify
 
-Run `just ci` with a Forward+ capable display. On Linux a Vulkan software driver under Xvfb can provide this. It runs the static gates, GoogleTest, sanitizers, physics and renderer probes, release export and a launch from a separate directory. macOS and Linux also enforce {{ coverage_threshold }}% domain and application line coverage with LLVM. Windows runs MSVC AddressSanitizer. Use `just help` for individual gates.
+Run `just ci` with a Forward+ capable display. On Linux a Vulkan software driver under Xvfb can provide this. It runs the static gates, GoogleTest, sanitizers, a headless editor open and close, physics and renderer probes, release export and a launch from a separate directory. macOS and Linux also enforce {{ coverage_threshold }}% domain and application line coverage with LLVM. Windows runs MSVC AddressSanitizer. Use `just help` for individual gates.
 
 Use `just export-debug` or `just export-release` on each target OS. Packages appear under dist/. Keep the pack and extension beside the executable. macOS produces a Universal 2 app with ad-hoc signing. Before public distribution choose your own application identifier, complete platform signing and notarization as appropriate, and include Godot and third-party notices. See [Godot license guidance](https://docs.godotengine.org/en/4.8/about/complying_with_licenses.html).

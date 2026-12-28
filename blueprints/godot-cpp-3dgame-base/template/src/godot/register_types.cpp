@@ -6,7 +6,7 @@ namespace {
 
 void initialize(godot::ModuleInitializationLevel level) {
     if (level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-        GDREGISTER_CLASS(playground::adapter::Playground)
+        GDREGISTER_RUNTIME_CLASS(playground::adapter::Playground)
     }
 }
 

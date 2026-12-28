@@ -9,7 +9,7 @@ _default:
 
 help:
     @echo ""
-    @printf '\033[1mSetup and play\033[0m\n  check  init  build  build-release  editor  run\n' && printf '\033[1mQuality\033[0m\n  code-format  code-format-check  code-lint  code-cppcheck  code-semgrep  code-security  code-spelling  code-architecture  code-godot  godot-import\n' && printf '\033[1mTests and export\033[0m\n  test-unit  test-integration  test-render  test-sanitize  test-coverage  export-debug  export-release  test-export  test  ci\n' && printf '\033[32mhelp passed\033[0m\n' || { printf '\033[31mhelp failed\033[0m\n'; exit 1; }
+    @printf '\033[1mSetup and play\033[0m\n  check  init  build  build-release  editor  run\n' && printf '\033[1mQuality\033[0m\n  code-format  code-format-check  code-lint  code-cppcheck  code-semgrep  code-security  code-spelling  code-architecture  code-godot  godot-import\n' && printf '\033[1mTests and export\033[0m\n  test-unit  test-editor  test-integration  test-render  test-sanitize  test-coverage  export-debug  export-release  test-export  test  ci\n' && printf '\033[32mhelp passed\033[0m\n' || { printf '\033[31mhelp failed\033[0m\n'; exit 1; }
     @echo ""
 
 check:
@@ -97,6 +97,11 @@ test-unit: build
     @{{python}} scripts/project.py test-unit && printf '\033[32mtest-unit passed\033[0m\n' || { printf '\033[31mtest-unit failed\033[0m\n'; exit 1; }
     @echo ""
 
+test-editor: godot-import
+    @echo ""
+    @{{python}} scripts/project.py test-editor && printf '\033[32mtest-editor passed\033[0m\n' || { printf '\033[31mtest-editor failed\033[0m\n'; exit 1; }
+    @echo ""
+
 test-integration: godot-import
     @echo ""
     @{{python}} scripts/project.py test-integration && printf '\033[32mtest-integration passed\033[0m\n' || { printf '\033[31mtest-integration failed\033[0m\n'; exit 1; }
@@ -132,7 +137,7 @@ test-export: godot-import build-release
     @{{python}} scripts/project.py test-export && printf '\033[32mtest-export passed\033[0m\n' || { printf '\033[31mtest-export failed\033[0m\n'; exit 1; }
     @echo ""
 
-test: test-unit test-sanitize test-integration test-render test-export
+test: test-unit test-sanitize test-editor test-integration test-render test-export
     @echo ""
     @printf 'All runtime checks passed\n' && printf '\033[32mtest passed\033[0m\n' || { printf '\033[31mtest failed\033[0m\n'; exit 1; }
     @echo ""
