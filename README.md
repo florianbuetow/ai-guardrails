@@ -2,7 +2,7 @@
 
 ![Made with AI](https://img.shields.io/badge/Made%20with-AI-333333?labelColor=f00) ![Verified by Humans](https://img.shields.io/badge/Verified%20by-Humans-333333?labelColor=brightgreen)
 
-Copier templates for Python, Java, Go, Elixir, C++, C++ 3D games, Rust, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
+Copier templates for Python, Java, Go, Elixir, C++, Vulkan and Godot 3D games, Rust, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
 
 ## Quick Start
 
@@ -51,7 +51,7 @@ just init
 just run
 ```
 
-**C++ 3D Game:**
+**Vulkan 3D Game (C++)**
 
 ```bash
 copier copy https://github.com/florianbuetow/ai-guardrails/blueprints/cpp-3dgame-base my-cpp-3dgame-project
@@ -59,6 +59,21 @@ cd my-cpp-3dgame-project
 just init
 just run
 ```
+
+**Godot 4.8 3D Game (C++23)**
+
+Start from the root of this repository after installing the [desktop prerequisites](blueprints/godot-cpp-3dgame-base/template/README.md.template).
+
+```bash
+just create godot-cpp-3dgame-base my-game
+cd my-game
+just init
+just run
+```
+
+**Run `just init` before opening the editor.** It downloads the pinned tools, builds the native extension and registers it before the first import. This avoids a Godot 4.8 shutdown crash observed on Apple Silicon. The export archive alone is 1.35 GB.
+
+Collect six glowing samples in Signal Garden. Move with WASD, look with the mouse and jump with Space. After closing the game, use `just editor` to edit the scene, `just ci` to validate it or `just export-release` to package it for the host OS.
 
 **Raspberry Pi C++:**
 
@@ -219,7 +234,7 @@ for the commands and configuration.
 | [**elixir-otp-base**](blueprints/elixir-otp-base/) | Elixir 1.17+ | OTP apps with [Credo](https://github.com/rrrene/credo), [Dialyxir](https://github.com/jeremyjh/dialyxir), [Sobelow](https://github.com/nccgroup/sobelow), [mix_audit](https://github.com/mirego/mix_audit), [ExUnit](https://hexdocs.pm/ex_unit/) |
 | [**cpp-cli-base**](blueprints/cpp-cli-base/) | C++23 | CLI apps with [CMake](https://cmake.org/), [clang-format](https://clang.llvm.org/docs/ClangFormat.html), [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [cppcheck](https://github.com/danmar/cppcheck), [flawfinder](https://github.com/david-a-wheeler/flawfinder), [GoogleTest](https://github.com/google/googletest) |
 | [**cpp-3dgame-base**](blueprints/cpp-3dgame-base/) | C++23 | 3D game apps with [CMake](https://cmake.org/), [clang-format](https://clang.llvm.org/docs/ClangFormat.html), [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [cppcheck](https://github.com/danmar/cppcheck), [flawfinder](https://github.com/david-a-wheeler/flawfinder), [GoogleTest](https://github.com/google/googletest) |
-| [**godot-cpp-3dgame-base**](blueprints/godot-cpp-3dgame-base/) | Godot 4, C++ | 3D starter project with a native GDExtension, CMake/Ninja, headless scene tests, and desktop export presets |
+| [**godot-cpp-3dgame-base**](blueprints/godot-cpp-3dgame-base/) | Godot 4.8, C++23 | Playable 3D game with a native GDExtension, CMake/Ninja, Forward+ rendering and exports for macOS, Windows and Linux |
 | [**raspberry-pi-cpp-base**](blueprints/raspberry-pi-cpp-base/) | C++20, Linux ARM64 | Raspberry Pi apps with GCC and Clang builds, CMake/Ninja, Docker, NEON-ready interfaces, architecture checks, static analysis, sanitizers, coverage, CLI and installed-artifact tests |
 | [**rust-cli-base**](blueprints/rust-cli-base/) | Rust 2024 | CLI apps with [clippy](https://github.com/rust-lang/rust-clippy), [cargo-geiger](https://github.com/geiger-rs/cargo-geiger), [cargo-machete](https://github.com/bnjbvr/cargo-machete), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [cargo-nextest](https://github.com/nextest-rs/nextest), [grcov](https://github.com/mozilla/grcov) |
 | [**rattle-cli-base**](blueprints/rattle-cli-base/) | Rattle | Verified CLIs on x86-64 Linux, or on Apple Silicon macOS through `just vm-ci` (Colima with Rosetta): Bazel proof checking down to the executable ([Rattle](https://github.com/anthropics/rattle), AnTT), proof-integrity and FFI rules, the Rattle formatter, a pinned toolchain audit, and `#[test]` runs |
@@ -270,6 +285,12 @@ reviewed runner changes.
 The MMIXAL template supports GCC/Clang on macOS/Linux and MSVC on Windows. It is deliberately self-contained. It builds vendored generated MMIXware C sources and its validator locally, then uses `mmixal`, `mmotype`, and `mmix` for assembly, object structure, runtime, state, and instruction-profile checks. It does not use Semgrep, Gitleaks, codespell, external rule packs, containers, hosted APIs, or downloaded validation data.
 
 The shell scripts template targets both macOS and Linux. Its CI parses the POSIX source with Bash, dash, BusyBox ash, ksh, and zsh, while `checkbashisms` rejects shell-specific constructs that would break `/bin/sh` portability.
+
+### Godot desktop validation
+
+The [desktop workflow](.github/workflows/godot-cpp.yml) builds debug and release extensions on macOS, Windows and Linux. Each runner runs GoogleTest and sanitizers, opens and closes the main scene in the headless editor, checks movement, jumping and collection, then launches the exported game from a separate directory.
+
+Linux also runs the full generated CI and all 10 violation cases under Xvfb with software Vulkan. The [initial desktop validation](https://github.com/florianbuetow/ai-guardrails/actions/runs/52393516180) passed on all three platforms. Local macOS testing also covered Metal rendering and all 10 violations. Windows rendering and violation tests remain unverified.
 
 ## Add agentic reviews to any project
 
@@ -516,6 +537,7 @@ ai-guardrails/
 │   └── ai-docs/                             # AI knowledge base template (adds docs/ to a project)
 ├── tests/
 │   ├── run-tests.sh                         # Unified test entry point
+│   ├── test_godot_cpp.py                    # Desktop baseline and violation runner
 │   ├── test_raspberry_pi_cpp.py              # Linux ARM64 container runner and render contracts
 │   ├── lib/                                 # Shared test helpers and runner logic
 │   │   ├── helpers.sh
@@ -546,6 +568,7 @@ ai-guardrails/
 │   ├── elixir-otp-base/
 │   ├── cpp-cli-base/
 │   ├── cpp-3dgame-base/
+│   ├── godot-cpp-3dgame-base/
 │   ├── raspberry-pi-cpp-base/
 │   ├── rust-cli-base/
 │   ├── rattle-cli-base/
