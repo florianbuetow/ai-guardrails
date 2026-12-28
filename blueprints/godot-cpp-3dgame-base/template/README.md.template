@@ -8,7 +8,7 @@ Collect six glowing samples in Signal Garden. Move with WASD, look with the mous
 
 Install Python 3.12+, Just, CMake 3.25+, Ninja, curl, clang-format, clang-tidy (19+), cppcheck, Semgrep, Gitleaks and codespell. Use Xcode Command Line Tools on macOS, Clang and matching LLVM tools on x86-64 Linux, or an x64 MSVC developer prompt with AddressSanitizer and Git Bash on Windows. Windows needs python on PATH. Unix needs python3.
 
-Run `just init` from the generated project. Allow several GB of space and network access to GitHub. It downloads checksum-pinned Godot 4.8, the matching export archive, godot-cpp 10.0.1 and GoogleTest 1.17 into .tools, builds the debug extension and imports game/. Use `just run` to play or `just editor` to open the editable scene. Close the game and editor before rebuilding a loaded library.
+Run `just init` from the generated project. Allow several GB of space and network access to GitHub. It downloads checksum-pinned Godot 4.8, the matching export archive, godot-cpp 10.0.1 and GoogleTest 1.18.0 into .tools, builds the debug extension and imports game/. Use `just run` to play or `just editor` to open the editable scene. Close the game and editor before rebuilding a loaded library.
 
 ## Verify
 

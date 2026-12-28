@@ -60,7 +60,7 @@ def dependency(repo, version, digest):
 
 def install():
     dependency("godotengine/godot-cpp", "10.0.1-stable", "c9add3f7bc69b3f893071a30179553e59b3f150c5c589a925830ee36c2daa239")
-    dependency("google/googletest", "v1.17.0", "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c")
+    dependency("google/googletest", "v1.18.0", "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5")
     editor = download(RELEASE + FLAVOR + ".zip", EDITOR_HASH)
     if not EDITOR.exists():
         if HOST == "Darwin":
