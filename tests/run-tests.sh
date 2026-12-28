@@ -10,7 +10,7 @@ source "$SCRIPT_DIR/lib/helpers.sh"
 source "$SCRIPT_DIR/lib/runner.sh"
 
 usage() {
-    printf "Usage: %s <python-cli-base|java-cli-base|go-cli-base|elixir-otp-base|cpp-cli-base|cpp-3dgame-base|raspberry-pi-cpp-base|rust-cli-base|rattle-cli-base|kotlin-cli-base|scala-cli-base|clojure-cli-base|react-vite-typescript-base|mcp-server-typescript-base|node-typescript-cli-base|shellscripts-base|arm64-macos-cli-base|switftmac|mmix-cli-base|ai-docs|ai-review|all> [baseline]\n" "$0"
+    printf "Usage: %s <python-cli-base|java-cli-base|go-cli-base|elixir-otp-base|cpp-cli-base|cpp-3dgame-base|godot-cpp-3dgame-base|raspberry-pi-cpp-base|rust-cli-base|rattle-cli-base|kotlin-cli-base|scala-cli-base|clojure-cli-base|react-vite-typescript-base|mcp-server-typescript-base|node-typescript-cli-base|shellscripts-base|arm64-macos-cli-base|switftmac|mmix-cli-base|ai-docs|ai-review|all> [baseline]\n" "$0"
     printf "  Add 'baseline' to run only project generation + just ci (skip violation tests)\n"
 }
 
@@ -28,11 +28,11 @@ if [ "$TEST_MODE" != "all" ] && [ "$TEST_MODE" != "baseline" ]; then
 fi
 
 case "$1" in
-    python-cli-base|java-cli-base|go-cli-base|elixir-otp-base|cpp-cli-base|cpp-3dgame-base|raspberry-pi-cpp-base|rust-cli-base|rattle-cli-base|kotlin-cli-base|scala-cli-base|clojure-cli-base|react-vite-typescript-base|mcp-server-typescript-base|node-typescript-cli-base|shellscripts-base|arm64-macos-cli-base|switftmac|mmix-cli-base|ai-docs|ai-review)
+    python-cli-base|java-cli-base|go-cli-base|elixir-otp-base|cpp-cli-base|cpp-3dgame-base|godot-cpp-3dgame-base|raspberry-pi-cpp-base|rust-cli-base|rattle-cli-base|kotlin-cli-base|scala-cli-base|clojure-cli-base|react-vite-typescript-base|mcp-server-typescript-base|node-typescript-cli-base|shellscripts-base|arm64-macos-cli-base|switftmac|mmix-cli-base|ai-docs|ai-review)
         languages=("$1")
         ;;
     all)
-        languages=(python-cli-base java-cli-base go-cli-base elixir-otp-base cpp-cli-base cpp-3dgame-base raspberry-pi-cpp-base rust-cli-base kotlin-cli-base scala-cli-base clojure-cli-base react-vite-typescript-base mcp-server-typescript-base node-typescript-cli-base shellscripts-base arm64-macos-cli-base switftmac mmix-cli-base ai-docs ai-review)
+        languages=(python-cli-base java-cli-base go-cli-base elixir-otp-base cpp-cli-base cpp-3dgame-base godot-cpp-3dgame-base raspberry-pi-cpp-base rust-cli-base kotlin-cli-base scala-cli-base clojure-cli-base react-vite-typescript-base mcp-server-typescript-base node-typescript-cli-base shellscripts-base arm64-macos-cli-base switftmac mmix-cli-base ai-docs ai-review)
         ;;
     *)
         usage
@@ -44,12 +44,17 @@ requested_count=${#languages[@]}
 passed_languages=0
 
 for lang in "${languages[@]}"; do
-    if [ "$lang" = "raspberry-pi-cpp-base" ]; then
-        raspberry_pi_args=()
-        if [ "$TEST_MODE" = "baseline" ]; then
-            raspberry_pi_args+=(--baseline)
+    if [ "$lang" = "raspberry-pi-cpp-base" ] || [ "$lang" = "godot-cpp-3dgame-base" ]; then
+        if [ "$lang" = "godot-cpp-3dgame-base" ]; then
+            runner="test_godot_cpp.py"
+        else
+            runner="test_raspberry_pi_cpp.py"
         fi
-        if ! python3 "$SCRIPT_DIR/test_raspberry_pi_cpp.py" ${raspberry_pi_args[@]+"${raspberry_pi_args[@]}"}; then
+        runner_args=()
+        if [ "$TEST_MODE" = "baseline" ]; then
+            runner_args+=(--baseline)
+        fi
+        if ! python3 "$SCRIPT_DIR/$runner" ${runner_args[@]+"${runner_args[@]}"}; then
             log_fail "$lang tests failed — aborting"
             exit 1
         fi

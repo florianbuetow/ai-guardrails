@@ -61,6 +61,7 @@ help:
 	@printf "    %-36s %s\n" "elixir-otp-base" "Elixir OTP application"
 	@printf "    %-36s %s\n" "cpp-cli-base" "C++ CLI application"
 	@printf "    %-36s %s\n" "cpp-3dgame-base" "C++ 3D game application"
+	@printf "    %-36s %s\n" "godot-cpp-3dgame-base" "Godot 3D game with a C++ GDExtension"
 	@printf "    %-36s %s\n" "raspberry-pi-cpp-base" "64-bit Raspberry Pi C++ application"
 	@printf "    %-36s %s\n" "rust-cli-base" "Rust CLI application"
 	@printf "    %-36s %s\n" "rattle-cli-base" "Rattle verified CLI application (x86-64 Linux)"
@@ -88,6 +89,7 @@ help:
 	@printf "  %-40s %s\n" "baseline-elixir-otp-base" "Generate Elixir template and run just ci"
 	@printf "  %-40s %s\n" "baseline-cpp-cli-base" "Generate C++ template and run just ci"
 	@printf "  %-40s %s\n" "baseline-cpp-3dgame-base" "Generate C++ 3D game template and run just ci"
+	@printf "  %-40s %s\n" "baseline-godot-cpp-3dgame-base" "Generate Godot C++ game and run just init and just ci"
 	@printf "  %-40s %s\n" "baseline-raspberry-pi-cpp-base" "Generate Raspberry Pi C++ template and run container CI"
 	@printf "  %-40s %s\n" "baseline-rust-cli-base" "Generate Rust template and run just ci"
 	@printf "  %-40s %s\n" "baseline-rattle-cli-base" "Generate Rattle template and run just ci (x86-64 Linux)"
@@ -115,6 +117,8 @@ help:
 	@printf "  %-40s %s\n" "test-elixir-otp-base" "Run Elixir baseline + violation tests"
 	@printf "  %-40s %s\n" "test-cpp-cli-base" "Run C++ baseline + violation tests"
 	@printf "  %-40s %s\n" "test-cpp-3dgame-base" "Run C++ 3D game baseline + violation tests"
+	@printf "  %-40s %s\n" "test-godot-cpp-3dgame-base" "Run Godot C++ game baseline + violation tests"
+	@printf "  %-40s %s\n" "test-godot-cpp-contracts" "Validate Godot C++ rendering and violation fixtures"
 	@printf "  %-40s %s\n" "test-cpp-3dgame-base-linux" "Run C++ 3D game full CI in a Linux (amd64) container"
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-contracts" "Test Raspberry Pi C++ render contracts without Docker"
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-base" "Run Raspberry Pi C++ container baseline + violation tests"
@@ -375,6 +379,12 @@ baseline-cpp-3dgame-base:
 	@./tests/run-tests.sh cpp-3dgame-base baseline && printf "\033[32m✓ cpp-3dgame-base baseline passed\033[0m\n" || { printf "\033[31m✗ cpp-3dgame-base baseline failed\033[0m\n"; exit 1; }
 	@echo ""
 
+# Generate Godot C++ template and run its host CI
+baseline-godot-cpp-3dgame-base:
+	@echo ""
+	@./tests/run-tests.sh godot-cpp-3dgame-base baseline && printf "\033[32m✓ godot-cpp-3dgame-base baseline passed\033[0m\n" || { printf "\033[31m✗ godot-cpp-3dgame-base baseline failed\033[0m\n"; exit 1; }
+	@echo ""
+
 # Generate Raspberry Pi C++ template and run its Linux ARM64 container CI
 baseline-raspberry-pi-cpp-base:
 	@echo ""
@@ -563,6 +573,18 @@ test-cpp-3dgame-base:
 test-raspberry-pi-cpp-contracts:
 	@echo ""
 	@python3 tests/test_raspberry_pi_cpp_runner.py && python3 tests/test_raspberry_pi_cpp.py --contracts && printf "\033[32m✓ raspberry-pi-cpp-base contracts passed\033[0m\n" || { printf "\033[31m✗ raspberry-pi-cpp-base contracts failed\033[0m\n"; exit 1; }
+	@echo ""
+
+# Validate rendered Godot C++ files and the violation harness
+test-godot-cpp-contracts:
+	@echo ""
+	@python3 tests/test_godot_cpp_runner.py && python3 tests/test_godot_cpp.py --contracts && printf "\033[32m✓ godot-cpp-3dgame-base contracts passed\033[0m\n" || { printf "\033[31m✗ godot-cpp-3dgame-base contracts failed\033[0m\n"; exit 1; }
+	@echo ""
+
+# Run Godot C++ baseline and violation tests on the host
+test-godot-cpp-3dgame-base:
+	@echo ""
+	@./tests/run-tests.sh godot-cpp-3dgame-base && printf "\033[32m✓ godot-cpp-3dgame-base tests passed\033[0m\n" || { printf "\033[31m✗ godot-cpp-3dgame-base tests failed\033[0m\n"; exit 1; }
 	@echo ""
 
 # Run Raspberry Pi C++ baseline and violation tests in Linux ARM64 containers
@@ -777,6 +799,8 @@ test-create:
         printf "\033[0;34mRunning generated CI for %s\033[0m\n" "$shortname"
         if [ "$template" = "raspberry-pi-cpp-base" ]; then
             ci_command=(python3 tests/test_raspberry_pi_cpp.py --baseline --generated-project "$target_dir")
+        elif [ "$template" = "godot-cpp-3dgame-base" ]; then
+            ci_command=(python3 tests/test_godot_cpp.py --baseline --generated-project "$target_dir")
         elif [ "$template" = "rattle-cli-base" ] && [ "$(uname -sm)" != "Linux x86_64" ]; then
             # Rattle's toolchain needs x86-64 Linux with AVX2 and a multi-hour bootstrap;
             # elsewhere run the generated static guardrails, and test-rattle-cli-base covers the rest.
@@ -801,7 +825,7 @@ test-create:
     echo ""
 
 # Run all checks and all template tests
-ci-verbose: check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create
+ci-verbose: check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-godot-cpp-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create
 	@echo ""
 	@printf "\033[32m✓ ci-verbose passed\033[0m\n"
 	@echo ""
@@ -816,7 +840,7 @@ ci:
     echo ""
     # Keep this list identical to ci-verbose's dependencies so both run the
     # exact same tests; only the output verbosity differs.
-    steps=(check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create)
+    steps=(check test-prerequisites test-content-tracked test-shellscripts-base-contracts test-godot-cpp-contracts test-raspberry-pi-cpp-contracts test-switftmac-contracts test-rattle-cli-base-contracts code-spell code-semgrep code-shellcheck test-info test test-create)
     for step in "${steps[@]}"; do
         printf "\033[0;34m▶ starting %s\033[0m\n" "$step"
         if output="$(just "$step" 2>&1)"; then

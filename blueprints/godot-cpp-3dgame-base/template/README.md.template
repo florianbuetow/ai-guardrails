@@ -1,0 +1,17 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+Collect six glowing samples in Signal Garden. Move with WASD, look with the mouse, jump with Space, pause or resume with Escape, and restart with R. The game saves your best score in Godot's user data folder.
+
+## Start
+
+Install Python 3.12+, Just, CMake 3.25+, Ninja, curl, clang-format, clang-tidy (19+), cppcheck, Semgrep, Gitleaks and codespell. Use Xcode Command Line Tools on macOS, Clang and matching LLVM tools on x86-64 Linux, or an x64 MSVC developer prompt with AddressSanitizer and Git Bash on Windows. Windows needs python on PATH. Unix needs python3.
+
+Run `just init` from the generated project. Allow several GB of space and network access to GitHub. It downloads checksum-pinned Godot 4.8, the matching export archive, godot-cpp 10.0.1 and GoogleTest 1.17 into .tools, builds the debug extension and imports game/. Use `just run` to play or `just editor` to open the editable scene. Close the game and editor before rebuilding a loaded library.
+
+## Verify
+
+Run `just ci` with a Forward+ capable display. On Linux a Vulkan software driver under Xvfb can provide this. It runs the static gates, GoogleTest, sanitizers, physics and renderer probes, release export and a launch from a separate directory. macOS and Linux also enforce {{ coverage_threshold }}% domain and application line coverage with LLVM. Windows runs MSVC AddressSanitizer. Use `just help` for individual gates.
+
+Use `just export-debug` or `just export-release` on each target OS. Packages appear under dist/. Keep the pack and extension beside the executable. macOS produces a Universal 2 app with ad-hoc signing. Before public distribution choose your own application identifier, complete platform signing and notarization as appropriate, and include Godot and third-party notices. See [Godot license guidance](https://docs.godotengine.org/en/4.8/about/complying_with_licenses.html).

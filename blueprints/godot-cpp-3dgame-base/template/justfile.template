@@ -1,0 +1,150 @@
+{% raw %}
+set windows-shell := ["bash", "-eu", "-c"]
+python := if os() == "windows" { "python" } else { "python3" }
+
+_default:
+    @echo ""
+    @just help && printf '\033[32m_default passed\033[0m\n' || { printf '\033[31m_default failed\033[0m\n'; exit 1; }
+    @echo ""
+
+help:
+    @echo ""
+    @printf '\033[1mSetup and play\033[0m\n  check  init  build  build-release  editor  run\n' && printf '\033[1mQuality\033[0m\n  code-format  code-format-check  code-lint  code-cppcheck  code-semgrep  code-security  code-spelling  code-architecture  code-godot  godot-import\n' && printf '\033[1mTests and export\033[0m\n  test-unit  test-integration  test-render  test-sanitize  test-coverage  export-debug  export-release  test-export  test  ci\n' && printf '\033[32mhelp passed\033[0m\n' || { printf '\033[31mhelp failed\033[0m\n'; exit 1; }
+    @echo ""
+
+check:
+    @echo ""
+    @{{python}} scripts/project.py check && printf '\033[32mcheck passed\033[0m\n' || { printf '\033[31mcheck failed\033[0m\n'; exit 1; }
+    @echo ""
+
+init: check
+    @echo ""
+    @{{python}} scripts/project.py init && printf '\033[32minit passed\033[0m\n' || { printf '\033[31minit failed\033[0m\n'; exit 1; }
+    @echo ""
+
+build:
+    @echo ""
+    @{{python}} scripts/project.py build && printf '\033[32mbuild passed\033[0m\n' || { printf '\033[31mbuild failed\033[0m\n'; exit 1; }
+    @echo ""
+
+build-release:
+    @echo ""
+    @{{python}} scripts/project.py build-release && printf '\033[32mbuild-release passed\033[0m\n' || { printf '\033[31mbuild-release failed\033[0m\n'; exit 1; }
+    @echo ""
+
+editor: godot-import
+    @echo ""
+    @{{python}} scripts/project.py editor && printf '\033[32meditor passed\033[0m\n' || { printf '\033[31meditor failed\033[0m\n'; exit 1; }
+    @echo ""
+
+run: godot-import
+    @echo ""
+    @{{python}} scripts/project.py run && printf '\033[32mrun passed\033[0m\n' || { printf '\033[31mrun failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-format:
+    @echo ""
+    @{{python}} scripts/quality.py code-format && printf '\033[32mcode-format passed\033[0m\n' || { printf '\033[31mcode-format failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-format-check:
+    @echo ""
+    @{{python}} scripts/quality.py code-format-check && printf '\033[32mcode-format-check passed\033[0m\n' || { printf '\033[31mcode-format-check failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-lint: build
+    @echo ""
+    @{{python}} scripts/quality.py code-lint && printf '\033[32mcode-lint passed\033[0m\n' || { printf '\033[31mcode-lint failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-cppcheck:
+    @echo ""
+    @{{python}} scripts/quality.py code-cppcheck && printf '\033[32mcode-cppcheck passed\033[0m\n' || { printf '\033[31mcode-cppcheck failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-semgrep:
+    @echo ""
+    @{{python}} scripts/quality.py code-semgrep && printf '\033[32mcode-semgrep passed\033[0m\n' || { printf '\033[31mcode-semgrep failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-security:
+    @echo ""
+    @{{python}} scripts/quality.py code-security && printf '\033[32mcode-security passed\033[0m\n' || { printf '\033[31mcode-security failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-spelling:
+    @echo ""
+    @{{python}} scripts/quality.py code-spelling && printf '\033[32mcode-spelling passed\033[0m\n' || { printf '\033[31mcode-spelling failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-architecture:
+    @echo ""
+    @{{python}} scripts/quality.py code-architecture && printf '\033[32mcode-architecture passed\033[0m\n' || { printf '\033[31mcode-architecture failed\033[0m\n'; exit 1; }
+    @echo ""
+
+code-godot:
+    @echo ""
+    @{{python}} scripts/quality.py code-godot && printf '\033[32mcode-godot passed\033[0m\n' || { printf '\033[31mcode-godot failed\033[0m\n'; exit 1; }
+    @echo ""
+
+godot-import: build
+    @echo ""
+    @{{python}} scripts/project.py godot-import && printf '\033[32mgodot-import passed\033[0m\n' || { printf '\033[31mgodot-import failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-unit: build
+    @echo ""
+    @{{python}} scripts/project.py test-unit && printf '\033[32mtest-unit passed\033[0m\n' || { printf '\033[31mtest-unit failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-integration: godot-import
+    @echo ""
+    @{{python}} scripts/project.py test-integration && printf '\033[32mtest-integration passed\033[0m\n' || { printf '\033[31mtest-integration failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-render: godot-import
+    @echo ""
+    @{{python}} scripts/project.py test-render && printf '\033[32mtest-render passed\033[0m\n' || { printf '\033[31mtest-render failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-sanitize: build
+    @echo ""
+    @{{python}} scripts/project.py test-sanitize && printf '\033[32mtest-sanitize passed\033[0m\n' || { printf '\033[31mtest-sanitize failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-coverage: build
+    @echo ""
+    @{{python}} scripts/project.py test-coverage && printf '\033[32mtest-coverage passed\033[0m\n' || { printf '\033[31mtest-coverage failed\033[0m\n'; exit 1; }
+    @echo ""
+
+export-debug: godot-import
+    @echo ""
+    @{{python}} scripts/project.py export-debug && printf '\033[32mexport-debug passed\033[0m\n' || { printf '\033[31mexport-debug failed\033[0m\n'; exit 1; }
+    @echo ""
+
+export-release: godot-import build-release
+    @echo ""
+    @{{python}} scripts/project.py export-release && printf '\033[32mexport-release passed\033[0m\n' || { printf '\033[31mexport-release failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test-export: godot-import build-release
+    @echo ""
+    @{{python}} scripts/project.py test-export && printf '\033[32mtest-export passed\033[0m\n' || { printf '\033[31mtest-export failed\033[0m\n'; exit 1; }
+    @echo ""
+
+test: test-unit test-sanitize test-integration test-render test-export
+    @echo ""
+    @printf 'All runtime checks passed\n' && printf '\033[32mtest passed\033[0m\n' || { printf '\033[31mtest failed\033[0m\n'; exit 1; }
+    @echo ""
+
+ci:
+    @echo ""
+    @just check && just _ci && printf '\033[32mci passed\033[0m\n' || { printf '\033[31mci failed\033[0m\n'; exit 1; }
+    @echo ""
+
+_ci: code-format-check code-architecture code-godot code-cppcheck code-semgrep code-security code-spelling code-lint test
+    @echo ""
+    @if [ "{{os()}}" != windows ]; then {{python}} scripts/project.py test-coverage; fi && printf '\033[32m_ci passed\033[0m\n' || { printf '\033[31m_ci failed\033[0m\n'; exit 1; }
+    @echo ""
+
+{% endraw %}

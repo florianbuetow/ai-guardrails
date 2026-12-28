@@ -1,0 +1,167 @@
+"""Portable build, runtime, and artifact validation commands for Just."""
+import json
+import os
+import platform
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from bootstrap import EDITOR, HOST, TOOLS, install
+
+ROOT = Path.cwd()
+GAME = ROOT / "game"
+DEBUG = ROOT / "build/debug"
+PRESET = {"Darwin": "macOS", "Windows": "Windows", "Linux": "Linux"}[HOST]
+
+
+def run(*command, **kwargs):
+    print("+", *command, flush=True)
+    subprocess.run(command, check=True, **kwargs)
+
+
+def check():
+    if sys.version_info < (3, 12):
+        sys.exit("Python 3.12+ required")
+    tools = ["cmake", "ctest", "ninja", "curl", "clang-format", "clang-tidy",
+             "cppcheck", "semgrep", "gitleaks", "codespell"]
+    tools.extend({"Darwin": ["xcrun", "lipo", "codesign", "ditto"],
+                  "Windows": ["cl", "dumpbin"],
+                  "Linux": ["clang++", "llvm-cov", "llvm-profdata", "readelf"]}[HOST])
+    for tool in tools:
+        if not shutil.which(tool):
+            sys.exit(f"Missing required tool: {tool}")
+
+
+def build(mode):
+    flags = ["-DCMAKE_CXX_COMPILER=clang++", "-DCMAKE_C_COMPILER=clang"] if HOST == "Linux" else []
+    run("cmake", "--preset", mode, *flags)
+    run("cmake", "--build", "--preset", mode)
+
+
+def godot(*args, executable=EDITOR, cwd=GAME, marker=None):
+    command = [executable, *args]
+    print("+", *command, flush=True)
+    result = subprocess.run(command, cwd=cwd, timeout=180, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    print(result.stdout, flush=True)
+    result.check_returncode()
+    if re.search(r"\bERROR:|SCRIPT ERROR|SHADER ERROR|FATAL:", result.stdout):
+        sys.exit("Godot reported an error")
+    if marker and result.stdout.splitlines().count(marker) != 1:
+        sys.exit(f"Expected exactly one {marker}")
+
+
+def smoke(**options):
+    godot("--headless", "--fixed-fps", "60", "--", "--smoke-test",
+          marker="GODOT_SMOKE_OK", **options)
+
+
+def import_game():
+    # 4.8 can crash at first editor shutdown when discovering the native
+    # class mid-import. Seed only a missing cache so it loads at startup.
+    # Remove when fresh --import passes without this on all target hosts.
+    registry = GAME / ".godot/extension_list.cfg"
+    if not registry.exists():
+        registry.parent.mkdir(exist_ok=True)
+        registry.write_text("res://bin/playground.gdextension\n", encoding="utf-8")
+    godot("--headless", "--import")
+
+
+def initialize():
+    install()
+    version = subprocess.check_output([EDITOR, "--version"], text=True).strip()
+    if not version.startswith("4.8.stable.official."):
+        sys.exit(f"Unexpected Godot version: {version}")
+    build("debug")
+    import_game()
+
+
+def coverage():
+    if HOST == "Windows":
+        sys.exit("Run the LLVM coverage gate on macOS or Linux")
+    run("cmake", "--build", "--preset", "debug", "--target", "unit_coverage")
+    binary = DEBUG / "unit_coverage"
+    raw = DEBUG / "unit.profraw"
+    profile = DEBUG / "unit.profdata"
+    run(binary, env={**os.environ, "LLVM_PROFILE_FILE": str(raw)})
+    llvm = ["xcrun"] if HOST == "Darwin" else []
+    run(*llvm, "llvm-profdata", "merge", "-sparse", raw, "-o", profile)
+    arch = [f"-arch={platform.machine()}"] if HOST == "Darwin" else []
+    data = subprocess.check_output([*llvm, "llvm-cov", "export", "-summary-only", *arch,
+                                    f"-instr-profile={profile}", binary, "src/domain", "src/application"])
+    lines = json.loads(data)["data"][0]["totals"]["lines"]
+    print("Gameplay line coverage:", lines)
+    if not lines["count"] or lines["percent"] < {{ coverage_threshold }}:
+        sys.exit("Gameplay line coverage below {{ coverage_threshold }}%")
+
+
+def export(mode):
+    folder = ROOT / "dist" / mode
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / {"Darwin": "Playground.app", "Linux": "Playground.x86_64",
+                       "Windows": "Playground.exe"}[HOST]
+    godot("--headless", f"--export-{mode}", PRESET, target)
+    if not target.exists():
+        sys.exit(f"Missing export: {target}")
+    return target
+
+
+def test_export():
+    target = export("release")
+    with tempfile.TemporaryDirectory() as temp:
+        dest = Path(temp) / "game"
+        shutil.copytree(target.parent, dest, symlinks=True)
+        executable = dest / target.name
+        if HOST == "Darwin":
+            run("codesign", "--verify", "--deep", "--strict", executable)
+            contents = executable / "Contents"
+            executable, = (contents / "MacOS").iterdir()
+            library = contents / "Frameworks/libplayground.macos.release.dylib"
+            for file in (executable, library):
+                run("lipo", file, "-verify_arch", "arm64", "x86_64")
+        else:
+            if not (dest / "Playground.pck").is_file():
+                sys.exit("Missing separate game pack")
+            if HOST == "Windows":
+                run("dumpbin", "/dependents", dest / "playground.windows.release.x86_64.dll")
+                executable = dest / "Playground.console.exe"
+            else:
+                run("readelf", "-d", dest / "libplayground.linux.release.x86_64.so")
+        smoke(executable=executable, cwd=dest)
+
+
+def main(action):
+    if action == "check":
+        check()
+    elif action == "init":
+        initialize()
+    elif action in ("build", "build-release"):
+        build("debug" if action == "build" else "release")
+    elif action in ("run", "editor"):
+        run(EDITOR, *(["--editor"] if action == "editor" else []), cwd=GAME)
+    elif action == "godot-import":
+        import_game()
+    elif action == "test-integration":
+        smoke()
+    elif action == "test-render":
+        godot("--fixed-fps", "60", "--", "--render-test", marker="GODOT_RENDER_OK")
+    elif action == "test-unit":
+        run("ctest", "--test-dir", DEBUG, "--no-tests=error", "--output-on-failure")
+    elif action == "test-sanitize":
+        run("cmake", "--build", "--preset", "debug", "--target", "unit_sanitize")
+        run(DEBUG / ("unit_sanitize.exe" if HOST == "Windows" else "unit_sanitize"))
+    elif action == "test-coverage":
+        coverage()
+    elif action in ("export-debug", "export-release"):
+        export(action.split("-")[1])
+    elif action == "test-export":
+        test_export()
+    else:
+        sys.exit(f"Unknown action: {action}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

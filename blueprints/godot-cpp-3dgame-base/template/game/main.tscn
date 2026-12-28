@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://terrain.gdshader" id="1_terrain"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
+shader = ExtResource("1_terrain")
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("ShaderMaterial_terrain")
+size = Vector3(44, 1, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(44, 1, 44)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.65
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.064, 0.105, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.64, 0.79, 1, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.36
+fog_enabled = true
+fog_light_color = Color(0.18, 0.30, 0.44, 1)
+fog_density = 0.018
+
+[node name="SignalGarden" type="Playground"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-53, -32, 0)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 55.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.3, 10)
+floor_snap_length = 0.25
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera" type="Camera3D" parent="Player"]
+position = Vector3(0, 0.6, 0)
+fov = 77.0
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 36.0
+offset_top = 30.0
+theme_override_colors/font_color = Color(0.48, 0.94, 0.91, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 34
+text = "SIGNAL GARDEN"
+
+[node name="Subtitle" type="Label" parent="HUD"]
+offset_left = 38.0
+offset_top = 77.0
+theme_override_colors/font_color = Color(0.78, 0.87, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "FIELD STATION  /  SAMPLE RECOVERY"
+
+[node name="Score" type="Label" parent="HUD"]
+offset_left = 845.0
+offset_top = 37.0
+offset_right = 1242.0
+theme_override_colors/font_color = Color(1, 0.87, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 2
+
+[node name="Crosshair" type="Label" parent="HUD"]
+offset_left = 630.0
+offset_top = 344.0
+offset_right = 650.0
+offset_bottom = 376.0
+theme_override_colors/font_color = Color(0.76, 0.98, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 23
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="HUD"]
+offset_left = 200.0
+offset_top = 485.0
+offset_right = 1080.0
+theme_override_colors/font_color = Color(0.84, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 36.0
+offset_top = 665.0
+theme_override_colors/font_color = Color(0.78, 0.87, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "WASD  Move     Mouse  Look     Space  Jump     Esc  Pause     R  Restart"

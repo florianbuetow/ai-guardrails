@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "playground_init"
+compatibility_minimum = "4.8"
+
+[libraries]
+macos.debug = "res://bin/libplayground.macos.debug.dylib"
+macos.release = "res://bin/libplayground.macos.release.dylib"
+linux.debug.x86_64 = "res://bin/libplayground.linux.debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libplayground.linux.release.x86_64.so"
+windows.debug.x86_64 = "res://bin/playground.windows.debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/playground.windows.release.x86_64.dll"

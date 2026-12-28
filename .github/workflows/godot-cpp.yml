@@ -1,0 +1,57 @@
+name: Godot C++ desktop
+on:
+  push:
+    paths: &paths
+      - 'blueprints/godot-cpp-3dgame-base/**'
+      - 'violations/godot-cpp-3dgame-base/**'
+      - 'tests/test_godot_cpp*.py'
+      - '.github/workflows/godot-cpp.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: extractions/setup-just@v3
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - run: python -m pip install copier==9.17.2 ninja
+      - run: python tests/test_godot_cpp_runner.py
+      - run: python tests/test_godot_cpp.py --contracts
+      - name: Install Linux analysis tools and software Vulkan
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm cppcheck mesa-vulkan-drivers xvfb xauth libasound2t64
+          python -m pip install clang-format==20.1.8 clang-tidy==21.1.6 semgrep codespell
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          printf 'a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  gitleaks_8.28.0_linux_x64.tar.gz\n' | sha256sum -c -
+          sudo tar -xzf gitleaks_8.28.0_linux_x64.tar.gz -C /usr/local/bin gitleaks
+      - name: Run generated CI and all violation cases under Xvfb
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/test_godot_cpp.py
+      # Hosted Windows and macOS runners don't guarantee a Forward+ device.
+      - name: Render a clean native project
+        if: runner.os != 'Linux'
+        run: copier copy --defaults --data project_name=playground blueprints/godot-cpp-3dgame-base playground
+      - name: Build, test physics, export and launch the native package
+        if: runner.os != 'Linux'
+        working-directory: playground
+        shell: bash
+        run: |
+          python scripts/project.py init
+          just test-unit test-sanitize test-integration test-export

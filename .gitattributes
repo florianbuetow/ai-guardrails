@@ -6,3 +6,7 @@ tests/run-tests.sh text eol=lf
 # Parser corpora and golden outputs include deliberately non-normalized bytes.
 blueprints/mmix-cli-base/template/tools/guard/fixtures/** -text
 blueprints/mmix-cli-base/template/tests/fixtures/** -text
+
+# Preserve identical generated text and overlay line endings across Godot CI hosts.
+blueprints/godot-cpp-3dgame-base/** text=auto eol=lf
+violations/godot-cpp-3dgame-base/** text=auto eol=lf

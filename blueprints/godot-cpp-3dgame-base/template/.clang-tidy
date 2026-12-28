@@ -1,0 +1,2 @@
+Checks: '-*,bugprone-*,clang-analyzer-*,modernize-use-nullptr,performance-*,readability-container-size-empty'
+WarningsAsErrors: '*'

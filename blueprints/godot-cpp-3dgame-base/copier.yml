@@ -1,0 +1,23 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_templates_suffix: ".template"
+_skip_if_exists: ["game/", "src/", "tests/"]
+project_name:
+  type: str
+  help: Game name (letters, numbers, spaces, dots, underscores or hyphens)
+  validator: >-
+    {% if not project_name | regex_search('^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$') %}
+    Invalid game name.
+    {% endif %}
+project_description:
+  type: str
+  default: A 3D game built with Godot and C++
+coverage_threshold:
+  type: int
+  default: 80
+  validator: >-
+    {% if coverage_threshold < 1 or coverage_threshold > 100 %}
+    Choose a coverage threshold between 1 and 100.
+    {% endif %}
+_message_after_copy: |
+  In the project directory run just init, just run and just ci.

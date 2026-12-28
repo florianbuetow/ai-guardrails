@@ -124,6 +124,12 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Validation: clang-format, clang-tidy, cppcheck, flawfinder, Infer, IWYU, semgrep, codespell, GoogleTest, ASan/UBSan, lcov coverage
 - Conventions: Justfile workflow, CMakePresets.json (Conan toolchains), strict compiler warnings, LLVM/Clang only
 
+### The Godot C++ 3D Game Template (`blueprints/godot-cpp-3dgame-base`)
+
+- Native Godot 4 project with a C++ GDExtension, pinned Godot and godot-cpp, and CMake/Ninja builds on macOS, Linux, and Windows
+- Open `game/project.godot` in the Godot editor. Use `just init` to prepare the toolchain and `just ci` to validate the generated project
+- `just test-godot-cpp-3dgame-base` runs the generated baseline and requires the expected diagnostic from each violation. `just test-godot-cpp-contracts` renders and checks the project and fixture layout without a game build
+
 ### The Raspberry Pi C++ Template (`blueprints/raspberry-pi-cpp-base`)
 
 - C++20 Linux userspace application targeting 64-bit Raspberry Pi OS on AArch64
@@ -270,7 +276,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

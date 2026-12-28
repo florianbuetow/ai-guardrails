@@ -1,0 +1,48 @@
+rules:
+  - id: godot-cpp-no-check-suppression
+    languages: [generic]
+    severity: ERROR
+    message: Fix the underlying issue instead of suppressing checks.
+    pattern-regex: '(?m)(?://|/\*)[^\r\n]*\b(?:NOLINT(?:NEXTLINE|BEGIN|END)?|nosem(?:grep)?|cppcheck-suppress(?:-file|-begin|-end)?)\b|^\s*#\s*pragma\s+(?:(?:GCC|clang)\s+diagnostic\s+ignored|warning\s*\(\s*disable)'
+  - id: godot-cpp-no-raw-allocation
+    languages: [generic]
+    severity: ERROR
+    message: Use RAII for C++ ownership and Godot allocation APIs for engine objects.
+    paths:
+      include:
+        - src/**
+        - tests/**
+    pattern-regex: '(?m)(?:^|[=;({]\s*|\breturn\s+)new\s+[\w:]|\bdelete\s*(?:\[\s*\]\s*)?\w+\s*;|\b(?:malloc|calloc|realloc)\s*\('
+  - id: godot-cpp-no-core-engine-allocation
+    languages: [generic]
+    severity: ERROR
+    message: Keep Godot allocation and object ownership in the Godot layer.
+    paths:
+      include:
+        - src/domain/**
+        - src/application/**
+    pattern-regex: '\b(?:memnew|memdelete)\s*\('
+  - id: godot-cpp-no-engine-process
+    languages: [generic]
+    severity: ERROR
+    message: Keep shell and external process execution out of gameplay code.
+    paths:
+      include:
+        - src/**
+    pattern-regex: '\bOS\s*::\s*get_singleton\s*\(\s*\)\s*->\s*(?:execute|create_process)\s*\(|\b(?:std\s*::\s*)?system\s*\('
+  - id: godot-cpp-no-gdscript
+    languages: [generic]
+    severity: ERROR
+    message: Keep executable gameplay logic in the C++ extension.
+    paths:
+      include:
+        - '*.gd'
+    pattern-regex: '(?m)^\s*(?:extends|class_name)\s'
+  - id: godot-cpp-no-skipped-tests
+    languages: [generic]
+    severity: ERROR
+    message: Repair the test so it runs in CI.
+    paths:
+      include:
+        - tests/**
+    pattern-regex: '\bGTEST_SKIP\s*\(|\bTEST(?:_F|_P)?\s*\([^)]*\bDISABLED_'

@@ -1,0 +1,13 @@
+{
+  "enabled_classes": [
+    "Node3D", "CharacterBody3D", "StaticBody3D", "RigidBody3D", "Area3D",
+    "CollisionShape3D", "CapsuleShape3D", "BoxShape3D", "SphereShape3D",
+    "MeshInstance3D", "BoxMesh", "SphereMesh", "CapsuleMesh", "CylinderMesh",
+    "StandardMaterial3D", "ShaderMaterial", "Shader", "WorldEnvironment",
+    "Environment", "DirectionalLight3D", "Camera3D", "CanvasLayer", "Label",
+    "Control", "Input", "InputMap", "InputEventKey", "InputEventMouseMotion",
+    "OS", "SceneTree", "Viewport", "ViewportTexture", "Texture2D", "Image",
+    "RenderingServer", "ResourceLoader", "FileAccess", "Engine", "Window",
+    "SceneTreeTimer", "PackedScene", "Font", "ProjectSettings", "ColorRect"
+  ]
+}

@@ -1,0 +1,9 @@
+/.tools/
+/build/
+/dist/
+/game/.godot/
+/game/bin/*
+!/game/bin/*.gdextension
+!/game/bin/*.uid
+__pycache__/
+*.profraw

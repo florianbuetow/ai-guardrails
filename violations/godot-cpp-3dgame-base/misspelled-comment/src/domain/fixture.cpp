@@ -1,0 +1,1 @@
+// Observe teh current score.
