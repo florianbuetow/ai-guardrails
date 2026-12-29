@@ -1,0 +1,15 @@
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/dist/
+*.xcworkspace/
+*.xcodeproj/
+*.sln
+.vs/
+.vscode/
+.idea/
+__pycache__/
+.DS_Store
+
+/Build/Mac/*.PackageVersionCounter

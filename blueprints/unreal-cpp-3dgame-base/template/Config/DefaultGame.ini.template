@@ -1,0 +1,5 @@
+[/Script/EngineSettings.GeneralProjectSettings]
+ProjectName={{ game_id }}
+
+[/Script/UnrealEd.ProjectPackagingSettings]
++MapsToCook=(FilePath="/Game/Maps/Cube")

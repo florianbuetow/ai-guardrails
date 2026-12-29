@@ -132,6 +132,9 @@ case "$TEMPLATE_NAME" in
   godot-cpp-3dgame-base)
     PROJECT_DESCRIPTION="A Godot 3D game with a C++ GDExtension"
     ;;
+  unreal-cpp-3dgame-base)
+    PROJECT_DESCRIPTION="An Unreal Engine 5.9.0 rotating cube with first-person controls"
+    ;;
   raspberry-pi-cpp-base)
     PROJECT_DESCRIPTION="A 64-bit Raspberry Pi C++ application"
     ;;

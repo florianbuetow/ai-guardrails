@@ -5,7 +5,7 @@ This file provides guidance to AI agents and AI-assisted development tools when 
 
 ## Repository Overview
 
-This repository contains Copier templates for Python, Java, Go, Elixir, C++, Rust, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
+This repository contains Copier templates for Python, Java, Go, Elixir, C++, Godot and Unreal Engine games, Rust, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
 
 ## Core Coding Principles
 
@@ -129,6 +129,12 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Native Godot 4 project with a C++ GDExtension, pinned Godot and godot-cpp, and CMake/Ninja builds on macOS, Linux, and Windows
 - Open `game/project.godot` in the Godot editor. Use `just init` to prepare the toolchain and `just ci` to validate the generated project
 - `just test-godot-cpp-3dgame-base` runs the generated baseline and requires the expected diagnostic from each violation. `just test-godot-cpp-contracts` renders and checks the project and fixture layout without a game build
+
+### The Unreal Engine C++ 3D Game Template (`blueprints/unreal-cpp-3dgame-base`)
+
+- The generated project uses Unreal Engine 5.9.0, native game and editor targets and a CubeRuntime module. A separately installed engine is required. Set `UE_ROOT` to the directory containing `Engine/` for an explicit selection.
+- Run `just init` before `just run` or `just editor`. Initialization provisions the editable rotating cube level. Preserve authored content and track binary Unreal assets with Git LFS.
+- `just test-unreal-cpp-contracts` checks Copier output and violation fixtures without Unreal. `just test-unreal-cpp-3dgame-base` requires a real engine, runs generated CI, then verifies each expected violation diagnostic. Godot and Unreal use `tests/game_violations.py` to inject and restore overlays.
 
 ### The Raspberry Pi C++ Template (`blueprints/raspberry-pi-cpp-base`)
 
@@ -276,7 +282,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

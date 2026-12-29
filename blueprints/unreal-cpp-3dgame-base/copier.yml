@@ -1,0 +1,20 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_templates_suffix: ".template"
+project_name:
+  type: str
+  help: Game name (start with a letter, up to 32 characters)
+  validator: >-
+    {% if project_name | length > 32 or not project_name | regex_search('^[A-Za-z][A-Za-z0-9]*([ -][A-Za-z0-9]+)*$') or
+       project_name | lower | replace(' ', '') | replace('-', '') in ['engine','unrealengine','unrealgame','cuberuntime','core','editor','game','unrealeditor'] %}
+    Choose a non-reserved game name starting with a letter, using letters, digits and single spaces or hyphens.
+    {% endif %}
+project_description:
+  type: str
+  default: A rotating cube in Unreal Engine
+game_id:
+  type: str
+  when: false
+  default: "{% for word in project_name.replace('-', ' ').split() %}{{ word[0].upper() ~ word[1:] }}{% endfor %}"
+_message_after_copy: |
+  Install Unreal Engine 5.9.0, then run just init and just run.

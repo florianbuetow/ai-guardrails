@@ -2,7 +2,7 @@
 
 ![Made with AI](https://img.shields.io/badge/Made%20with-AI-333333?labelColor=f00) ![Verified by Humans](https://img.shields.io/badge/Verified%20by-Humans-333333?labelColor=brightgreen)
 
-Copier templates for Python, Java, Go, Elixir, C++, Vulkan and Godot 3D games, Rust, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
+Copier templates for Python, Java, Go, Elixir, C++, Vulkan, Godot and Unreal Engine 3D games, Rust, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
 
 ## Quick Start
 
@@ -74,6 +74,19 @@ just run
 **Run `just init` before opening the editor.** It downloads the pinned tools, builds the native extension and registers it before the first import. This avoids a Godot 4.8 shutdown crash observed on Apple Silicon. The export archive alone is 1.35 GB.
 
 Collect six glowing samples in Signal Garden. Move with WASD, look with the mouse and jump with Space. After closing the game, use `just editor` to edit the scene, `just ci` to validate it or `just export-release` to package it for the host OS.
+
+**Unreal Engine 5.9.0 rotating cube (C++)**
+
+Install Unreal Engine 5.9.0 separately and prepare the [desktop prerequisites](blueprints/unreal-cpp-3dgame-base/template/README.md.template). Set `UE_ROOT` to the installation directory containing `Engine/` to select an explicit installation.
+
+```bash
+just create unreal-cpp-3dgame-base my-game
+cd my-game
+just init
+just run
+```
+
+Move with WASD, look with the mouse, jump with Space, pause with P and restart with R. Open the editable cube level with `just editor`. Use `just doctor` to check prerequisites, `just ci-fast` during development and `just ci` for full validation. On macOS, initialization can download the Metal Toolchain for the selected Xcode. Keep the resulting map under Git LFS.
 
 **Raspberry Pi C++:**
 
@@ -235,6 +248,7 @@ for the commands and configuration.
 | [**cpp-cli-base**](blueprints/cpp-cli-base/) | C++23 | CLI apps with [CMake](https://cmake.org/), [clang-format](https://clang.llvm.org/docs/ClangFormat.html), [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [cppcheck](https://github.com/danmar/cppcheck), [flawfinder](https://github.com/david-a-wheeler/flawfinder), [GoogleTest](https://github.com/google/googletest) |
 | [**cpp-3dgame-base**](blueprints/cpp-3dgame-base/) | C++23 | 3D game apps with [CMake](https://cmake.org/), [clang-format](https://clang.llvm.org/docs/ClangFormat.html), [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [cppcheck](https://github.com/danmar/cppcheck), [flawfinder](https://github.com/david-a-wheeler/flawfinder), [GoogleTest](https://github.com/google/googletest) |
 | [**godot-cpp-3dgame-base**](blueprints/godot-cpp-3dgame-base/) | Godot 4.8, C++23 | Playable 3D game with a native GDExtension, CMake/Ninja, Forward+ rendering and exports for macOS, Windows and Linux |
+| [**unreal-cpp-3dgame-base**](blueprints/unreal-cpp-3dgame-base/) | Unreal Engine 5.9.0, C++ | Editable rotating cube, first-person controls, Unreal Automation tests and Development and Shipping packages |
 | [**raspberry-pi-cpp-base**](blueprints/raspberry-pi-cpp-base/) | C++20, Linux ARM64 | Raspberry Pi apps with GCC and Clang builds, CMake/Ninja, Docker, NEON-ready interfaces, architecture checks, static analysis, sanitizers, coverage, CLI and installed-artifact tests |
 | [**rust-cli-base**](blueprints/rust-cli-base/) | Rust 2024 | CLI apps with [clippy](https://github.com/rust-lang/rust-clippy), [cargo-geiger](https://github.com/geiger-rs/cargo-geiger), [cargo-machete](https://github.com/bnjbvr/cargo-machete), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [cargo-nextest](https://github.com/nextest-rs/nextest), [grcov](https://github.com/mozilla/grcov) |
 | [**rattle-cli-base**](blueprints/rattle-cli-base/) | Rattle | Verified CLIs on x86-64 Linux, or on Apple Silicon macOS through `just vm-ci` (Colima with Rosetta): Bazel proof checking down to the executable ([Rattle](https://github.com/anthropics/rattle), AnTT), proof-integrity and FFI rules, the Rattle formatter, a pinned toolchain audit, and `#[test]` runs |
@@ -285,6 +299,10 @@ reviewed runner changes.
 The MMIXAL template supports GCC/Clang on macOS/Linux and MSVC on Windows. It is deliberately self-contained. It builds vendored generated MMIXware C sources and its validator locally, then uses `mmixal`, `mmotype`, and `mmix` for assembly, object structure, runtime, state, and instruction-profile checks. It does not use Semgrep, Gitleaks, codespell, external rule packs, containers, hosted APIs, or downloaded validation data.
 
 The shell scripts template targets both macOS and Linux. Its CI parses the POSIX source with Bash, dash, BusyBox ash, ksh, and zsh, while `checkbashisms` rejects shell-specific constructs that would break `/bin/sh` portability.
+
+### Unreal Engine validation
+
+Run `just test-unreal-cpp-contracts` without an engine to verify project names, rendered files, target declarations, recipes and violation fixtures. The `just baseline-unreal-cpp-3dgame-base` and `just test-unreal-cpp-3dgame-base` suites require an installed engine and a working graphics device. Both run the generated project's `just init` and `just ci`. The latter also injects violations one at a time and requires each intended diagnostic. These engine checks are included in the repository's full test suite.
 
 ### Godot desktop validation
 
@@ -378,7 +396,7 @@ Use these plugins after scaffolding a project with AI Guardrails to maintain cod
 - **copier** - Template engine ([installation guide](https://copier.readthedocs.io/))
 
 Each template has its own language-specific prerequisites. See the template READMEs for details:
-[Python](blueprints/python-cli-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
+[Python](blueprints/python-cli-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Unreal C++ 3D Game](blueprints/unreal-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
 
 ## Installation
 
@@ -404,7 +422,7 @@ just run
 ```
 
 The `just create` command takes two arguments:
-1. Template name (e.g., `python-cli-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
+1. Template name (e.g., `python-cli-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `unreal-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
 2. Target directory (absolute or relative path where the project will be created)
 
 **Method 2: Using Copier directly**
@@ -459,6 +477,8 @@ just test-shellscripts-base-linux     # Run shell scripts tests in a Linux conta
 just test-arm64-macos-cli-base        # Run ARM64 macOS assembly baseline + violation tests
 just test-godot-cpp-contracts        # Validate Godot C++ render and fixture contracts
 just test-godot-cpp-3dgame-base      # Run host Godot C++ CI and violations
+just test-unreal-cpp-contracts       # Validate Unreal C++ render and fixture contracts
+just test-unreal-cpp-3dgame-base     # Run host Unreal C++ CI and violations
 just test-raspberry-pi-cpp-contracts  # Validate rendered Pi template contracts without Docker
 just test-raspberry-pi-cpp-base       # Run Pi C++ CI and violations in Linux ARM64 containers
 just test-switftmac                   # Run Swift macOS baseline + violation tests
@@ -475,7 +495,7 @@ support. Its rendered test project is bind-mounted into the container, so set
 operating system's default temporary directory (for example, with Colima).
 
 `just ci` and `just ci-verbose` run the exact same steps (`check`, `test-prerequisites`,
-`test-shellscripts-base-contracts`, `test-godot-cpp-contracts`, `test-raspberry-pi-cpp-contracts`, `test-switftmac-contracts`, `code-spell`, `code-semgrep`, `code-shellcheck`,
+`test-shellscripts-base-contracts`, `test-godot-cpp-contracts`, `test-unreal-cpp-contracts`, `test-raspberry-pi-cpp-contracts`, `test-switftmac-contracts`, `code-spell`, `code-semgrep`, `code-shellcheck`,
 `test-info`, `test`, `test-create`) and only
 differ in output verbosity. `ci` announces the start and completion of each step
 with a checkmark, suppressing per-step details unless a step fails (then it prints
@@ -521,6 +541,7 @@ ai-guardrails/
 │   ├── cpp-cli-base/                        # C++ CLI template
 │   ├── cpp-3dgame-base/                     # C++ 3D game template
 │   ├── godot-cpp-3dgame-base/              # Godot C++ GDExtension template
+│   ├── unreal-cpp-3dgame-base/             # Unreal Engine C++ rotating cube
 │   ├── raspberry-pi-cpp-base/               # 64-bit Raspberry Pi C++ template
 │   ├── rust-cli-base/                       # Rust CLI template
 │   ├── rattle-cli-base/                     # Rattle verified CLI template
@@ -537,7 +558,9 @@ ai-guardrails/
 │   └── ai-docs/                             # AI knowledge base template (adds docs/ to a project)
 ├── tests/
 │   ├── run-tests.sh                         # Unified test entry point
-│   ├── test_godot_cpp.py                    # Desktop baseline and violation runner
+│   ├── game_violations.py                   # Shared game fixture checks and restoration
+│   ├── test_godot_cpp.py                    # Godot baseline and violation runner
+│   ├── test_unreal_cpp.py                   # Unreal Engine baseline and violation runner
 │   ├── test_raspberry_pi_cpp.py              # Linux ARM64 container runner and render contracts
 │   ├── lib/                                 # Shared test helpers and runner logic
 │   │   ├── helpers.sh
@@ -569,6 +592,7 @@ ai-guardrails/
 │   ├── cpp-cli-base/
 │   ├── cpp-3dgame-base/
 │   ├── godot-cpp-3dgame-base/
+│   ├── unreal-cpp-3dgame-base/
 │   ├── raspberry-pi-cpp-base/
 │   ├── rust-cli-base/
 │   ├── rattle-cli-base/

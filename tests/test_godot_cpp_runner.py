@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_godot_cpp import Violation, run_violation
+from game_violations import Violation, run_violation
 
 
 class GodotViolationRunnerTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class GodotViolationRunnerTests(unittest.TestCase):
                     self.assertTrue((project / relative_new).is_file())
                     return subprocess.CompletedProcess(command, status, output)
 
-                with patch("test_godot_cpp.subprocess.run", side_effect=inspect_injection):
+                with patch("game_violations.subprocess.run", side_effect=inspect_injection):
                     if error is None:
                         run_violation(project, case)
                     else:

@@ -1,0 +1,11 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Description": {{ project_description | tojson }},
+    "Modules": [{"Name": "CubeRuntime", "Type": "Runtime", "LoadingPhase": "Default"}],
+    "Plugins": [
+        {"Name": "EnhancedInput", "Enabled": true},
+        {"Name": "AndroidFileServer", "Enabled": false},
+        {"Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"]}
+    ]
+}

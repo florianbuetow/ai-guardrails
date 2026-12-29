@@ -1,0 +1,19 @@
+# {{ project_name }}
+
+Open {{ game_id }}.uproject with Unreal Engine 5.9.0 after setup. Move with WASD, look with the mouse, jump with Space, pause or resume with P and restart with R. The corner overlay shows FPS. Select **Rotating cube** in the Outliner to tune its rotation speed. Edit the Amber, Slate and Ice material instances in Content/Materials.
+
+## First run
+
+Install Unreal Engine 5.9.0 separately with C++ source and desktop support. Use Epic Games Launcher on Apple Silicon macOS and Windows x64, or Epic's installed Linux x64 build. For an explicit installation set UE_ROOT to the absolute folder containing Engine. An explicit path takes priority and must match exactly. Discovery checks the Mac Launcher registry and conventional installation paths. No engine downloads or upgrades occur.
+
+Install Python 3.10+, Just, Git, Git LFS, clang-format, clang-tidy, Semgrep, Gitleaks, codespell, ShellCheck and shfmt on PATH. Use Xcode with the macOS SDK, a Visual Studio x64 developer prompt with Windows SDK and Git Bash on Windows, or Clang and Epic's Linux toolchain. Windows uses python, Unix uses python3. Allow space for caches and both builds beyond the 10 GiB preflight minimum. A graphics session is required.
+
+1. Run `just init`. This checks prerequisites, downloads Apple's shared Metal Toolchain only when missing on macOS, configures Git LFS locally, generates IDE files, builds Editor and Game, creates the level once and verifies a rendered frame. `just doctor` only checks the tools.
+2. Run `just run` or `just editor`. Close both before rebuilding.
+3. Commit Content including Cube.version, maps and materials. Check out LFS objects with `git lfs pull`. Initialization preserves changes. If generation is interrupted, inspect Saved/Verification and restore Content from Git or move the partial assets aside before retrying.
+
+## Verification
+
+Run `just ci-fast` during development and `just ci` before handoff. Use `just help` for individual checks. Reformat C++ with `clang-format -i -style=file:guardrails/.clang-format` followed by the files. The engine runs the automation suite in standalone mode. Saved/Verification contains fresh reports, screenshots and logs. A smoke run verifies the camera, collision, W input and rotation. The game uses built-in Unreal meshes and a base material under Epic's engine terms.
+
+Use `just export-debug` for a Development package and smoke test, then `just benchmark` for an Unreal Insights trace. Use `just export-release` for Shipping. Find outputs under dist. Configure platform signing and distribution permissions separately. `just clean` removes local builds, packages, cooked and staged files and verification evidence. It leaves authored assets, configuration and saved games in place.

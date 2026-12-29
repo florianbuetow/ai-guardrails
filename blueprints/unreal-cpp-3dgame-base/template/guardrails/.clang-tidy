@@ -1,0 +1,10 @@
+Checks: >
+  -*,
+  bugprone-branch-clone,
+  bugprone-use-after-move,
+  bugprone-suspicious-semicolon,
+  bugprone-string-constructor,
+  modernize-use-nullptr,
+  performance-unnecessary-value-param,
+  performance-for-range-copy
+WarningsAsErrors: '*'

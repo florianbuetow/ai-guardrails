@@ -1,0 +1,44 @@
+rules:
+  - id: unreal-no-raw-allocation
+    languages: [generic]
+    severity: ERROR
+    message: Use NewObject, CreateDefaultSubobject, SpawnActor or an owning C++ container.
+    pattern-regex: '(?m)(?:^|[=;({]\s*|\breturn\s+)new\s+[\w:]|\bdelete\s*(?:\[\s*\]\s*)?\w+\s*;'
+  - id: unreal-no-suppression
+    languages: [generic]
+    severity: ERROR
+    message: Fix the diagnostic instead of suppressing it.
+    pattern-regex: '(?m)(?://|/\*)[^\r\n]*\b(?:NOLINT(?:NEXTLINE|BEGIN|END)?|nosem(?:grep)?)\b|^\s*#\s*pragma\s+(?:(?:GCC|clang)\s+diagnostic\s+ignored|warning\s*\(\s*disable)'
+  - id: unreal-no-sync-load
+    languages: [generic]
+    severity: ERROR
+    message: Provision starter assets in the editor or load soft references asynchronously.
+    pattern-regex: '\b(?:LoadSynchronous|StaticLoadObject|StaticLoadClass|LoadObject|LoadClass|RequestSyncLoad|TryLoad)\s*(?:<[^;()]+>)?\s*\('
+  - id: unreal-no-hardcoded-assets
+    languages: [generic]
+    severity: ERROR
+    message: Assign assets on the editable actor instead of hardcoding paths in runtime code.
+    pattern-regex: '"/(?:Game|Engine)/[^"]+"'
+  - id: unreal-no-tick-search
+    languages: [cpp]
+    severity: ERROR
+    message: Keep an event-driven registry instead of scanning the world every frame.
+    patterns:
+      - pattern-inside: |
+          void $CLASS::Tick(...) {
+            ...
+          }
+      - pattern-either:
+          - pattern: UGameplayStatics::GetAllActorsOfClass(...)
+          - pattern: UGameplayStatics::GetActorOfClass(...)
+          - pattern: UGameplayStatics::GetAllActorsWithTag(...)
+  - id: unreal-no-empty-tick
+    languages: [generic]
+    severity: ERROR
+    message: Remove empty Tick methods and disable the actor tick.
+    pattern-regex: '\bvoid\s+\w+::Tick\s*\([^)]*\)\s*\{\s*(?:Super::Tick\s*\([^)]*\);\s*)?\}'
+  - id: unreal-no-process
+    languages: [generic]
+    severity: ERROR
+    message: Keep command execution outside the game.
+    pattern-regex: '\b(?:FPlatformProcess\s*::\s*(?:ExecProcess|CreateProc)|system|popen)\s*\('

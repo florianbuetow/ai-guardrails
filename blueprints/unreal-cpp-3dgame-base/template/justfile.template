@@ -1,0 +1,174 @@
+{% raw %}set windows-shell := ["bash", "-eu", "-c"]
+python := if os() == "windows" { "python" } else { "python3" }
+
+_default:
+	@echo ""
+	@just help && printf "\033[32mhelp passed\033[0m\n" || { printf "\033[31mhelp failed\033[0m\n"; exit 1; }
+	@echo ""
+
+help:
+	@echo ""
+	@printf "\nSetup\n"
+	@printf "  %-22s %s\n" "check" "Check prerequisites before setup"
+	@printf "  %-22s %s\n" "doctor" "Verify tools, SDK and Metal on macOS"
+	@printf "  %-22s %s\n" "init" "Prepare tools, build, create and verify the level"
+	@printf "\nDevelopment\n"
+	@printf "  %-22s %s\n" "build" "Build the Development game"
+	@printf "  %-22s %s\n" "editor" "Open the editable Cube map"
+	@printf "  %-22s %s\n" "run" "Play in a standalone window"
+	@printf "\nValidation\n"
+	@printf "  %-22s %s\n" "test" "Run automation and capture a rendered frame"
+	@printf "  %-22s %s\n" "ci-fast" "Run source checks, build and test"
+	@printf "  %-22s %s\n" "ci" "Run every gate and package both builds"
+	@printf "\nPackaging and performance\n"
+	@printf "  %-22s %s\n" "benchmark" "Trace 1800 frames of the packaged Development game"
+	@printf "  %-22s %s\n" "export-debug" "Package and smoke-test Development"
+	@printf "  %-22s %s\n" "export-release" "Package Shipping"
+	@printf "  %-22s %s\n" "clean" "Remove generated build and validation outputs"
+	@printf "\nIndividual checks\n"
+	@printf "  %-22s %s\n" "code-format" "Check C++ formatting"
+	@printf "  %-22s %s\n" "code-lint" "Run clang-tidy with Unreal compile commands"
+	@printf "  %-22s %s\n" "code-compile" "Compile Editor and Game"
+	@printf "  %-22s %s\n" "code-reflection" "Refresh Unreal Header Tool output"
+	@printf "  %-22s %s\n" "code-analysis" "Run Unreal static analysis"
+	@printf "  %-22s %s\n" "code-semgrep" "Check Unreal C++ patterns"
+	@printf "  %-22s %s\n" "code-security" "Run secrets and security checks"
+	@printf "  %-22s %s\n" "code-architecture" "Check runtime dependencies"
+	@printf "  %-22s %s\n" "code-blueprints" "Compile project Blueprints"
+	@printf "  %-22s %s\n" "code-assets" "Validate Unreal content"
+	@printf "  %-22s %s\n" "code-spell" "Check spelling"
+	@printf "  %-22s %s\n" "code-shell" "Check shell scripts"
+	@printf "  %-22s %s\n" "code-dependencies" "Check engine and plugin policy"
+	@printf "\nOn macOS init downloads the Metal Toolchain if missing.\n" && printf "\033[32mhelp passed\033[0m\n" || { printf "\033[31mhelp failed\033[0m\n"; exit 1; }
+	@echo ""
+
+check:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py check && printf "\033[32mcheck passed\033[0m\n" || { printf "\033[31mcheck failed\033[0m\n"; exit 1; }
+	@echo ""
+
+doctor:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py doctor && printf "\033[32mdoctor passed\033[0m\n" || { printf "\033[31mdoctor failed\033[0m\n"; exit 1; }
+	@echo ""
+
+init: check
+	@echo ""
+	@{{ python }} scripts/unreal_project.py init && printf "\033[32minit passed\033[0m\n" || { printf "\033[31minit failed\033[0m\n"; exit 1; }
+	@echo ""
+
+build:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py build && printf "\033[32mbuild passed\033[0m\n" || { printf "\033[31mbuild failed\033[0m\n"; exit 1; }
+	@echo ""
+
+editor:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py editor && printf "\033[32meditor passed\033[0m\n" || { printf "\033[31meditor failed\033[0m\n"; exit 1; }
+	@echo ""
+
+run:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py run && printf "\033[32mrun passed\033[0m\n" || { printf "\033[31mrun failed\033[0m\n"; exit 1; }
+	@echo ""
+
+test:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py test && printf "\033[32mtest passed\033[0m\n" || { printf "\033[31mtest failed\033[0m\n"; exit 1; }
+	@echo ""
+
+ci-fast:
+	@echo ""
+	@just check && just code-dependencies && just code-format && just code-architecture && just code-semgrep && just code-security && just code-spell && just code-shell && just code-compile && just test && printf "\033[32mci-fast passed\033[0m\n" || { printf "\033[31mci-fast failed\033[0m\n"; exit 1; }
+	@echo ""
+
+ci:
+	@echo ""
+	@just check && just doctor && just ci-fast && just code-reflection && just code-lint && just code-analysis && just code-blueprints && just code-assets && just export-debug && just export-release && printf "\033[32mci passed\033[0m\n" || { printf "\033[31mci failed\033[0m\n"; exit 1; }
+	@echo ""
+
+benchmark:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py benchmark && printf "\033[32mbenchmark passed\033[0m\n" || { printf "\033[31mbenchmark failed\033[0m\n"; exit 1; }
+	@echo ""
+
+export-debug:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py export-debug && printf "\033[32mexport-debug passed\033[0m\n" || { printf "\033[31mexport-debug failed\033[0m\n"; exit 1; }
+	@echo ""
+
+export-release:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py export-release && printf "\033[32mexport-release passed\033[0m\n" || { printf "\033[31mexport-release failed\033[0m\n"; exit 1; }
+	@echo ""
+
+clean:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py clean && printf "\033[32mclean passed\033[0m\n" || { printf "\033[31mclean failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-format:
+	@echo ""
+	@{{ python }} guardrails/check.py code-format && printf "\033[32mcode-format passed\033[0m\n" || { printf "\033[31mcode-format failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-lint:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-lint && printf "\033[32mcode-lint passed\033[0m\n" || { printf "\033[31mcode-lint failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-compile:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-compile && printf "\033[32mcode-compile passed\033[0m\n" || { printf "\033[31mcode-compile failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-reflection:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-reflection && printf "\033[32mcode-reflection passed\033[0m\n" || { printf "\033[31mcode-reflection failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-analysis:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-analysis && printf "\033[32mcode-analysis passed\033[0m\n" || { printf "\033[31mcode-analysis failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-semgrep:
+	@echo ""
+	@{{ python }} guardrails/check.py code-semgrep && printf "\033[32mcode-semgrep passed\033[0m\n" || { printf "\033[31mcode-semgrep failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-security:
+	@echo ""
+	@{{ python }} guardrails/check.py code-security && printf "\033[32mcode-security passed\033[0m\n" || { printf "\033[31mcode-security failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-architecture:
+	@echo ""
+	@{{ python }} guardrails/check.py code-architecture && printf "\033[32mcode-architecture passed\033[0m\n" || { printf "\033[31mcode-architecture failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-blueprints:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-blueprints && printf "\033[32mcode-blueprints passed\033[0m\n" || { printf "\033[31mcode-blueprints failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-assets:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-assets && printf "\033[32mcode-assets passed\033[0m\n" || { printf "\033[31mcode-assets failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-spell:
+	@echo ""
+	@{{ python }} guardrails/check.py code-spell && printf "\033[32mcode-spell passed\033[0m\n" || { printf "\033[31mcode-spell failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-shell:
+	@echo ""
+	@{{ python }} guardrails/check.py code-shell && printf "\033[32mcode-shell passed\033[0m\n" || { printf "\033[31mcode-shell failed\033[0m\n"; exit 1; }
+	@echo ""
+
+code-dependencies:
+	@echo ""
+	@{{ python }} scripts/unreal_project.py code-dependencies && printf "\033[32mcode-dependencies passed\033[0m\n" || { printf "\033[31mcode-dependencies failed\033[0m\n"; exit 1; }
+	@echo ""
+{% endraw %}
