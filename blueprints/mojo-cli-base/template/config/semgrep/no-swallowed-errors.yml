@@ -1,0 +1,12 @@
+rules:
+  - id: mojo-cli-base.no-swallowed-errors
+    languages: [generic]
+    severity: ERROR
+    message: >
+      An 'except' block that only contains 'pass' swallows the error. Handle
+      the error, or let it propagate by declaring 'raises'.
+    pattern-regex: '\bexcept\b[^\n:]*:\s*(?:#[^\n]*\s*)*pass\b'
+    paths:
+      include:
+        - "src/**/*.mojo"
+        - "benchmarks/**/*.mojo"

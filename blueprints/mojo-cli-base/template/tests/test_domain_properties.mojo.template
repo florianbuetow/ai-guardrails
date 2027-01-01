@@ -1,0 +1,44 @@
+"""Property tests for the domain layer."""
+
+from std.testing import TestSuite, assert_equal, assert_true
+from std.testing.prop import PropTest, PropTestConfig
+from std.testing.prop.random import Rng
+from std.testing.prop.strategy import Strategy
+
+from {{package_name}}.domain import summarize
+
+
+struct SmallIntLists(Movable, Strategy):
+    """Generates non-empty lists of small integers."""
+
+    comptime Value = List[Int]
+
+    def __init__(out self):
+        pass
+
+    def value(mut self, mut rng: Rng) raises -> List[Int]:
+        var values = List[Int]()
+        var length = rng.rand_int(min=1, max=32)
+        for _ in range(length):
+            values.append(rng.rand_int(min=-1000, max=1000))
+        return values^
+
+
+def summary_matches_the_values(values: List[Int]) raises:
+    var summary = summarize(values)
+    var total = 0
+    for value in values:
+        total += value
+        assert_true(value <= summary.maximum)
+    assert_equal(summary.count, len(values))
+    assert_equal(summary.total, total)
+
+
+def test_summary_matches_the_values() raises:
+    PropTest(config=PropTestConfig(runs=200, seed=7)).test(
+        SmallIntLists(), summary_matches_the_values
+    )
+
+
+def main() raises:
+    TestSuite.discover_tests[__functions_in_module()]().run()

@@ -1,0 +1,13 @@
+"""Tests for the application layer."""
+
+from std.testing import TestSuite, assert_equal
+
+from {{package_name}}.application import render_summary
+
+
+def test_render_summary_formats_one_line() raises:
+    assert_equal(render_summary([1, 2, 3]), "count=3 sum=6 max=3")
+
+
+def main() raises:
+    TestSuite.discover_tests[__functions_in_module()]().run()

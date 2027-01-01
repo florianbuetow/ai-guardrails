@@ -1,0 +1,18 @@
+"""Entry point of {{project_name}}."""
+
+from std.sys import argv
+
+from {{package_name}}.cli import run
+
+
+def main() raises:
+    """Prints the summary of the integers given as arguments.
+
+    Raises:
+        An error if there are no arguments or one is not an integer.
+    """
+    var arguments = List[String]()
+    var raw = argv()
+    for index in range(1, len(raw)):
+        arguments.append(String(raw[index]))
+    print(run(arguments))

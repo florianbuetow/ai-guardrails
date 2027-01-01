@@ -1,0 +1,13 @@
+title = "Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated and third-party artifacts are never scanned"
+paths = [
+  '''^\.venv/''',
+  '''^build/''',
+  '''^reports/''',
+  '''^uv\.lock$''',
+]

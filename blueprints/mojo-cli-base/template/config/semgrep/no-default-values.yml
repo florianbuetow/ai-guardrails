@@ -1,0 +1,34 @@
+rules:
+  - id: mojo-cli-base.no-default-parameter-values
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Default parameter values hide missing arguments. Make the parameter
+      required and pass the value explicitly at every call site, or raise an
+      error when a value is missing.
+    pattern-regex: '\bdef\s+\w+(?:\[[^\]]*\])?\((?:[^()=]|\([^()]*\))*[^=!<>()]=[^=]'
+    paths:
+      include:
+        - "src/**/*.mojo"
+
+  - id: mojo-cli-base.no-dict-get-with-default
+    languages: [generic]
+    severity: ERROR
+    message: >
+      '.get(key, default)' hides a missing key. Index the dictionary directly,
+      or check for the key and raise an error when it is missing.
+    pattern-regex: '\.get\([^()\n,]+,[^()\n]+\)'
+    paths:
+      include:
+        - "src/**/*.mojo"
+
+  - id: mojo-cli-base.no-optional-or-else
+    languages: [generic]
+    severity: ERROR
+    message: >
+      '.or_else(default)' silently replaces a missing value. Check the
+      Optional explicitly and raise an error when the value is missing.
+    pattern-regex: '\.or_else\('
+    paths:
+      include:
+        - "src/**/*.mojo"

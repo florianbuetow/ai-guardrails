@@ -1,0 +1,8 @@
+# Domain-specific terms that codespell should ignore
+# One word per line, case-insensitive
+# Add new terms as false positives are discovered
+
+# Mojo toolchain
+mojo
+mblack
+comptime

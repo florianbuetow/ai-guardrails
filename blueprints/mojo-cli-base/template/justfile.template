@@ -1,0 +1,369 @@
+# =============================================================================
+# Justfile Rules (follow these when editing justfile):
+#
+# 1. Use printf (not echo) to print colors — some terminals won't render
+#    colors with echo.
+#
+# 2. Always add an empty `@echo ""` line before and after each target's
+#    command block.
+#
+# 3. Always add new targets to the help section and update it when targets
+#    are added, modified or removed.
+#
+# 4. Target ordering in help (and in this file) matters:
+#    - Setup targets first (init, setup, install, etc.)
+#    - Start/stop/run targets next
+#    - Code generation / data tooling targets next
+#    - Checks, linting, and tests next (ordered fastest to slowest)
+#    Group related targets together and separate groups with an empty
+#    `@echo ""` line in the help output.
+#
+# 5. Composite targets (e.g. ci) that call multiple sub-targets must fail
+#    fast: exit 1 on the first error. Never skip over errors or warnings.
+#    Use `set -e` or `&&` chaining to ensure immediate abort with the
+#    appropriate error message.
+#
+# 6. Every target must end with a clear short status message:
+#    - On success: green (\033[32m) message confirming completion.
+#      E.g. printf "\033[32m✓ init completed successfully\033[0m\n"
+#    - On failure: red (\033[31m) message indicating what failed, then exit 1.
+#      E.g. printf "\033[31m✗ ci failed: tests exited with errors\033[0m\n"
+# 7. Targets must be shown in groups separated by empty newlines in the help section.
+#    - init/destroy/clean/help on top, ci and other tests on the bottom, between other groups
+#
+# 8. Mojo runs only through `uv run mojo ...`, and every compile uses
+#    --Werror. Never add a flag that hides compiler diagnostics.
+# =============================================================================
+
+# Default recipe: show available commands
+_default:
+    @just help
+
+# Show help information
+help:
+    @clear
+    @echo ""
+    @printf "\033[0;34m=== {{project_name}} ===\033[0m\n"
+    @echo ""
+    @printf "\033[0;33mSetup & Lifecycle:\033[0m\n"
+    @printf "  %-40s %s\n" "init" "Install the pinned Mojo toolchain"
+    @printf "  %-40s %s\n" "destroy" "Remove the toolchain environment and build output"
+    @printf "  %-40s %s\n" "check" "Check prerequisites"
+    @printf "  %-40s %s\n" "help" "Show this help message"
+    @echo ""
+    @printf "\033[0;33mBuild & Run:\033[0m\n"
+    @printf "  %-40s %s\n" "build" "Build the executable into build/"
+    @printf "  %-40s %s\n" "run <arguments>" "Run the main application"
+    @printf "  %-40s %s\n" "bench" "Run the std.benchmark benchmarks (informational)"
+    @echo ""
+    @printf "\033[0;33mCode Quality:\033[0m\n"
+    @printf "  %-40s %s\n" "code-format" "Auto-format Mojo sources"
+    @printf "  %-40s %s\n" "code-style" "Check formatting (read-only)"
+    @printf "  %-40s %s\n" "code-typecheck" "Compile everything with warnings as errors"
+    @printf "  %-40s %s\n" "code-docs" "Require complete docstrings on the public API"
+    @printf "  %-40s %s\n" "code-security" "Scan for committed secrets with Gitleaks"
+    @printf "  %-40s %s\n" "code-deps" "Check that uv.lock matches pyproject.toml"
+    @printf "  %-40s %s\n" "code-spell" "Check spelling in code and documentation"
+    @printf "  %-40s %s\n" "code-shell" "Lint shell scripts with ShellCheck"
+    @printf "  %-40s %s\n" "code-semgrep" "Run Semgrep policy rules"
+    @printf "  %-40s %s\n" "code-audit" "Scan the toolchain environment for known vulnerabilities"
+    @printf "  %-40s %s\n" "code-architecture" "Check the import direction between layers"
+    @echo ""
+    @printf "\033[0;33mCI & Testing:\033[0m\n"
+    @printf "  %-40s %s\n" "test" "Run unit and property tests"
+    @printf "  %-40s %s\n" "test-sanitize" "Run tests under AddressSanitizer and ThreadSanitizer"
+    @printf "  %-40s %s\n" "ci" "Run ALL validation checks (verbose)"
+    @printf "  %-40s %s\n" "ci-quiet" "Run ALL validation checks silently"
+    @echo ""
+
+# Check prerequisites
+check:
+    @echo ""
+    @if ! command -v git >/dev/null 2>&1 || ! git --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: git is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://git-scm.com/downloads\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ git is installed\033[0m\n"
+    @if ! command -v uv >/dev/null 2>&1 || ! uv --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: uv is missing or failed to execute\033[0m\n"; \
+        printf "  Install with: curl -LsSf https://astral.sh/uv/install.sh | sh\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ uv is installed\033[0m\n"
+    @if ! command -v semgrep >/dev/null 2>&1 || ! semgrep --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: semgrep is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://semgrep.dev/docs/getting-started/\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ semgrep is installed\033[0m\n"
+    @if ! command -v codespell >/dev/null 2>&1 || ! codespell --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: codespell is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://github.com/codespell-project/codespell#installation\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ codespell is installed\033[0m\n"
+    @if ! command -v gitleaks >/dev/null 2>&1 || ! gitleaks version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: gitleaks is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://github.com/gitleaks/gitleaks#installing\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ gitleaks is installed\033[0m\n"
+    @if ! command -v shellcheck >/dev/null 2>&1 || ! shellcheck --version </dev/null >/dev/null 2>&1; then \
+        printf "\033[0;31m✗ Error: shellcheck is missing or failed to execute\033[0m\n"; \
+        printf "  Install from: https://github.com/koalaman/shellcheck#installing\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ shellcheck is installed\033[0m\n"
+    @if ! scripts/asan-runtime.sh >/dev/null; then \
+        printf "\033[0;31m✗ Error: no AddressSanitizer runtime for Mojo on this host\033[0m\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @printf "\033[0;32m✓ AddressSanitizer runtime is available\033[0m\n"
+    @printf "\033[0;32m✓ check completed successfully\033[0m\n"
+    @echo ""
+
+# Install the pinned Mojo toolchain
+init: check
+    @echo ""
+    @printf "\033[0;34m=== Initializing Development Environment ===\033[0m\n"
+    @if ! git rev-parse --git-dir >/dev/null 2>&1; then printf "Initializing git repository...\n" && git init -q; fi
+    @mkdir -p build reports/docs
+    @printf "Installing the Mojo toolchain...\n"
+    @uv sync --all-extras
+    @uv run mojo --version
+    @printf "Activating git hooks...\n"
+    @if [ ! -f ".git/hooks/pre-commit" ]; then \
+        printf "\033[0;31m✗ Error: .git/hooks/pre-commit is missing\033[0m\n"; \
+        printf "  Re-apply the template or restore the generated pre-commit hook.\n"; \
+        echo ""; \
+        exit 1; \
+    fi
+    @chmod +x .git/hooks/pre-commit
+    @printf "\033[0;32m✓ Development environment ready\033[0m\n"
+    @echo ""
+
+# Remove the toolchain environment and build output
+destroy:
+    @echo ""
+    @printf "\033[0;34m=== Destroying Development Environment ===\033[0m\n"
+    @rm -rf .venv build
+    @printf "\033[0;32m✓ Toolchain environment and build output removed\033[0m\n"
+    @echo ""
+
+# Build the executable into build/
+build:
+    @echo ""
+    @printf "\033[0;34m=== Building Application ===\033[0m\n"
+    @mkdir -p build
+    @uv run mojo build --Werror -I src -o build/{{project_name}} src/main.mojo
+    @printf "\033[0;32m✓ Built build/{{project_name}}\033[0m\n"
+    @echo ""
+
+{% raw %}
+# Run the main application
+run *arguments:
+    @echo ""
+    @printf "\033[0;34m=== Running Application ===\033[0m\n"
+    @uv run mojo run --Werror -I src src/main.mojo {{arguments}}
+    @echo ""
+# Run the std.benchmark benchmarks (informational, not part of ci)
+bench:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo ""
+    printf "\033[0;34m=== Running Benchmarks ===\033[0m\n"
+    shopt -s nullglob
+    benchmark_files=(benchmarks/bench_*.mojo)
+    if [ "${#benchmark_files[@]}" -eq 0 ]; then
+        printf "\033[0;31m✗ no benchmarks/bench_*.mojo files found\033[0m\n"
+        exit 1
+    fi
+    for benchmark_file in "${benchmark_files[@]}"; do
+        printf "\033[0;34m--- %s ---\033[0m\n" "$benchmark_file"
+        uv run mojo run --Werror -I src "$benchmark_file"
+    done
+    printf "\033[0;32m✓ Benchmarks completed\033[0m\n"
+    echo ""
+
+{% endraw %}
+# Auto-format Mojo sources
+code-format:
+    @echo ""
+    @printf "\033[0;34m=== Formatting Code ===\033[0m\n"
+    @uv run mojo format src tests benchmarks
+    @echo ""
+    @printf "\033[0;32m✓ Code formatted\033[0m\n"
+    @echo ""
+
+# Check formatting (read-only)
+code-style:
+    @echo ""
+    @printf "\033[0;34m=== Checking Code Style ===\033[0m\n"
+    @uv run mblack --check --diff src tests benchmarks
+    @echo ""
+    @printf "\033[0;32m✓ Style checks passed\033[0m\n"
+    @echo ""
+
+# Compile the application and the benchmarks with warnings as errors
+code-typecheck:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo ""
+    printf "\033[0;34m=== Running Type Checks ===\033[0m\n"
+    mkdir -p build/benchmarks
+    uv run mojo build --Werror -I src -o build/{{project_name}} src/main.mojo
+    shopt -s nullglob
+    for benchmark_file in benchmarks/bench_*.mojo; do
+        uv run mojo build --Werror -I src -o "build/benchmarks/$(basename "$benchmark_file" .mojo)" "$benchmark_file"
+    done
+    echo ""
+    printf "\033[0;32m✓ Type checks passed\033[0m\n"
+    echo ""
+
+# Require complete docstrings on the public API
+code-docs:
+    @echo ""
+    @printf "\033[0;34m=== Checking Docstrings ===\033[0m\n"
+    @mkdir -p reports/docs
+    @uv run mojo doc --Werror --diagnose-missing-doc-strings -I src -o reports/docs/{{package_name}}.json src/{{package_name}}
+    @uv run mojo doc --Werror --diagnose-missing-doc-strings -I src -o reports/docs/main.json src/main.mojo
+    @echo ""
+    @printf "\033[0;32m✓ Docstring checks passed\033[0m\n"
+    @echo ""
+
+# Scan for committed secrets with Gitleaks
+code-security:
+    @echo ""
+    @printf "\033[0;34m=== Running Security Checks ===\033[0m\n"
+    @gitleaks dir . --config .gitleaks.toml --no-banner --redact
+    @echo ""
+    @printf "\033[0;32m✓ Security checks passed\033[0m\n"
+    @echo ""
+
+# Check that uv.lock matches pyproject.toml
+code-deps:
+    @echo ""
+    @printf "\033[0;34m=== Checking Dependencies ===\033[0m\n"
+    @uv lock --check
+    @echo ""
+    @printf "\033[0;32m✓ Dependency checks passed\033[0m\n"
+    @echo ""
+
+# Check spelling in code and documentation
+code-spell:
+    @echo ""
+    @printf "\033[0;34m=== Checking Spelling ===\033[0m\n"
+    @codespell --ignore-words config/codespell/ignore.txt src tests benchmarks scripts justfile *.md *.toml
+    @echo ""
+    @printf "\033[0;32m✓ Spelling checks passed\033[0m\n"
+    @echo ""
+
+# Lint shell scripts with ShellCheck
+code-shell:
+    @echo ""
+    @printf "\033[0;34m=== Linting Shell Scripts ===\033[0m\n"
+    @shellcheck scripts/*.sh
+    @echo ""
+    @printf "\033[0;32m✓ Shell checks passed\033[0m\n"
+    @echo ""
+
+# Run Semgrep policy rules
+code-semgrep:
+    @echo ""
+    @printf "\033[0;34m=== Running Semgrep Static Analysis ===\033[0m\n"
+    @semgrep --config config/semgrep/ --error --metrics=off --disable-version-check src tests benchmarks scripts justfile pyproject.toml
+    @echo ""
+    @printf "\033[0;32m✓ Semgrep checks passed\033[0m\n"
+    @echo ""
+
+# Scan the toolchain environment for known vulnerabilities
+code-audit:
+    @echo ""
+    @printf "\033[0;34m=== Scanning Dependencies for Vulnerabilities ===\033[0m\n"
+    @uv run pip-audit
+    @echo ""
+    @printf "\033[0;32m✓ No known vulnerabilities found\033[0m\n"
+    @echo ""
+
+# Check the import direction between layers
+code-architecture:
+    @echo ""
+    @printf "\033[0;34m=== Checking Architecture ===\033[0m\n"
+    @scripts/check-architecture.sh
+    @echo ""
+    @printf "\033[0;32m✓ Architecture checks passed\033[0m\n"
+    @echo ""
+
+# Run unit and property tests
+test:
+    @echo ""
+    @printf "\033[0;34m=== Running Tests ===\033[0m\n"
+    @scripts/run-tests.sh plain
+    @echo ""
+    @printf "\033[0;32m✓ Tests passed\033[0m\n"
+    @echo ""
+
+# Run tests under AddressSanitizer and ThreadSanitizer
+test-sanitize:
+    @echo ""
+    @printf "\033[0;34m=== Running Tests under Sanitizers ===\033[0m\n"
+    @scripts/run-tests.sh address
+    @scripts/run-tests.sh thread
+    @echo ""
+    @printf "\033[0;32m✓ Sanitizer tests passed\033[0m\n"
+    @echo ""
+
+# Run ALL validation checks (verbose)
+ci:
+    #!/usr/bin/env bash
+    set -e
+    echo ""
+    printf "\033[0;34m=== Running CI Checks ===\033[0m\n"
+    echo ""
+    just check
+    just init
+    just code-format
+    just code-style
+    just code-typecheck
+    just code-docs
+    just code-security
+    just code-deps
+    just code-spell
+    just code-shell
+    just code-semgrep
+    just code-audit
+    just code-architecture
+    just test
+    just test-sanitize
+    echo ""
+    printf "\033[0;32m✓ All CI checks passed\033[0m\n"
+    echo ""
+
+# Run ALL validation checks silently (only show output on errors)
+ci-quiet:
+    #!/usr/bin/env bash
+    set -e
+    printf "\033[0;34m=== Running CI Checks (Quiet Mode) ===\033[0m\n"
+    TMPFILE=$(mktemp)
+    trap "rm -f $TMPFILE" EXIT
+
+    for step in check init code-format code-style code-typecheck code-docs code-security code-deps code-spell code-shell code-semgrep code-audit code-architecture test test-sanitize; do
+        if ! just "$step" > "$TMPFILE" 2>&1; then
+            printf "\033[0;31m✗ %s failed\033[0m\n" "$step"
+            cat "$TMPFILE"
+            exit 1
+        fi
+        printf "\033[0;32m✓ %s passed\033[0m\n" "$step"
+    done
+
+    echo ""
+    printf "\033[0;32m✓ All CI checks passed\033[0m\n"
+    echo ""

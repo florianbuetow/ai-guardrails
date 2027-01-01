@@ -147,6 +147,9 @@ case "$TEMPLATE_NAME" in
   blood-cli-base)
     PROJECT_DESCRIPTION="A Blood CLI application"
     ;;
+  mojo-cli-base)
+    PROJECT_DESCRIPTION="A Mojo CLI application"
+    ;;
   rattle-cli-base)
     PROJECT_DESCRIPTION="A verified Rattle CLI application"
     ;;

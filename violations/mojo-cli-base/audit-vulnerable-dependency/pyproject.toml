@@ -1,0 +1,30 @@
+# uv provisions the Mojo toolchain: the `mojo` package ships the compiler,
+# formatter, documentation tool, debugger and language server.
+[project]
+name = "test-mojo-project"
+version = "0.0.1"
+description = "Test Mojo CLI application"
+readme = "README.md"
+authors = [{ name = "Test Author", email = "test@example.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "urllib3==1.24.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Mojo toolchain: pinned exactly, because the language still changes
+    # between releases
+    "mojo==1.3.0",
+
+    # Vulnerability scan of the toolchain environment
+    "pip-audit>=2.7.0",
+]
+
+[tool.uv]
+# This is a Mojo project: there is no Python package to build or install.
+package = false
+
+# Supply-chain protection: ignore packages published in the last 7 days,
+# giving the community time to detect and yank malicious releases.
+exclude-newer = "7 days"

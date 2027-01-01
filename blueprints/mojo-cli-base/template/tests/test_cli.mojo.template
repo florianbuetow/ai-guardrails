@@ -1,0 +1,23 @@
+"""Tests for the command line adapter."""
+
+from std.testing import TestSuite, assert_equal, assert_raises
+
+from {{package_name}}.cli import run
+
+
+def test_run_summarizes_integer_arguments() raises:
+    assert_equal(run(["4", "-2", "10"]), "count=3 sum=12 max=10")
+
+
+def test_run_rejects_missing_arguments() raises:
+    with assert_raises(contains="no values to summarize"):
+        _ = run(List[String]())
+
+
+def test_run_rejects_non_integer_arguments() raises:
+    with assert_raises():
+        _ = run(["four"])
+
+
+def main() raises:
+    TestSuite.discover_tests[__functions_in_module()]().run()

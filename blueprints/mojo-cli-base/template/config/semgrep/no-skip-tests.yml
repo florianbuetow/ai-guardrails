@@ -1,0 +1,23 @@
+rules:
+  - id: mojo-cli-base.no-skipped-tests
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not skip tests with 'suite.skip[...]()'. Fix the test or the
+      implementation.
+    pattern-regex: '\.skip\s*\['
+    paths:
+      include:
+        - "tests/**/*.mojo"
+
+  - id: mojo-cli-base.no-test-selection-flags
+    languages: [generic]
+    severity: ERROR
+    message: >
+      '--skip', '--skip-all' and '--only' make a TestSuite run a subset of its
+      tests. Project recipes and scripts must always run every test.
+    pattern-regex: '(?:^|\s)--(?:skip|skip-all|only)\b'
+    paths:
+      include:
+        - "*.sh"
+        - justfile

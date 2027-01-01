@@ -1,0 +1,17 @@
+"""Benchmarks for the domain layer."""
+
+from std.benchmark import run
+
+from {{package_name}}.domain import summarize
+
+
+def summarize_one_thousand_values() raises:
+    var values = List[Int]()
+    for index in range(1000):
+        values.append(index)
+    _ = summarize(values)
+
+
+def main() raises:
+    var report = run(summarize_one_thousand_values, 1, 1000, 0.1, 1)
+    report.print("ns")

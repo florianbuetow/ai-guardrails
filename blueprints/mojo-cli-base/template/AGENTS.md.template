@@ -1,0 +1,82 @@
+# Development Rules for {{project_name}}
+
+This file provides guidance to AI agents and AI-assisted development tools when working with this project. This includes Claude Code, Cursor IDE, GitHub Copilot, Windsurf, and any other AI coding assistants.
+
+## General Coding Principles
+- **Do not preserve backward compatibility.** Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- **Choose the simplest implementation that fully meets the current requirements.** Avoid speculative abstractions, configuration, and indirection.
+- **Grow the system in layers.** Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
+- **Keep components modular and concerns clearly separated.**
+- **Lean on the Mojo standard library before writing your own implementation.** Do not assume it lacks a capability without checking its documentation.
+- **Make architectural decisions for the long term.** Do not accept a stopgap that only works for now and is meant to be replaced later.
+- **Fail fast — never swallow errors.** Declare `raises` and let errors propagate so the program exits with code 1. No `except: pass`, no silent fallbacks, no `|| true`, no ignored return codes.
+- **Never assume any default values anywhere.** No default parameter values, no `.get(key, default)`, no `.or_else(default)`. Check for required values explicitly and raise an error if something is missing.
+- **Never suppress checks.** Fix the underlying issue instead. No `# fmt: off`, `nosemgrep`, `codespell:ignore`, `gitleaks:allow`, `# shellcheck disable`, `--disable-warnings`, `--Wno-error`, or `--ignore-deprecated`.
+- Always be explicit about values, paths, and configurations
+
+## Git Commit Guidelines
+
+**IMPORTANT:** When creating git commits in this repository:
+- **NEVER include AI attribution in commit messages**
+- **NEVER add "Generated with [AI tool name]" or similar phrases**
+- **NEVER add "Co-Authored-By: [AI name]" or similar attribution**
+- **NEVER run `git add -A` or `git add .` - always stage files explicitly**
+- Keep commit messages professional and focused on the changes made
+- Commit messages should describe what changed and why, without mentioning AI assistance
+- **ALWAYS run `git push` after creating a commit to push changes to the remote repository**
+- Commit `uv.lock`: `just code-deps` fails when it does not match `pyproject.toml`
+
+## Mojo Toolchain Rules
+- Mojo is pinned to an exact version in `pyproject.toml` and installed by `uv sync` into `.venv`. The language still changes between releases: check the [release notes](https://mojolang.org/releases/) before changing the pin, and rerun `just ci` afterwards.
+- Run Mojo **only** through `uv run mojo ...` or a `just` recipe. Never use a globally installed `mojo`.
+- Every compile uses `--Werror`. A compiler warning is a build failure.
+- Mojo has no package registry dependency step here: the only code is this project and the standard library (`std`).
+- Your knowledge of Mojo syntax may be out of date. When the compiler rejects code, read the current documentation at https://mojolang.org/docs/ instead of guessing.
+
+## Architecture
+- The import direction is `main -> cli -> application -> domain`, enforced by `just code-architecture`.
+- Every module under `src/{{package_name}}/` belongs to exactly one layer: `domain.mojo` or `domain/`, `application.mojo` or `application/`, `cli.mojo` or `cli/`. A module outside these fails the check.
+- `domain` is pure: it imports no other layer and no input/output module (`std.sys`, `std.os`, `std.io`, `std.file`, `std.pathlib`, `std.python`, `std.subprocess`, `std.tempfile`).
+- `application` may import `domain` only. `cli` may import `application` and `domain`. Nothing imports `main`.
+- Use absolute imports (`from {{package_name}}.domain import ...`). Relative imports are rejected.
+- No unsafe code in `src/`: no `UnsafePointer`, no `unsafe_` APIs, no `external_call`, no raw MLIR.
+
+## Documentation
+- Every public function, struct and field in `src/` needs a docstring. Functions document `Args:`, `Returns:` and, when they can raise, `Raises:`. `just code-docs` enforces this with the compiler's docstring diagnostics.
+
+## Testing
+- After **every change** to the code, the tests must be executed
+- Always verify the program runs correctly with `just run 1 2 3` after modifications
+- Mojo has no test runner. Each `tests/test_*.mojo` file is a program whose `main()` runs a `std.testing` `TestSuite`; `scripts/run-tests.sh` runs every file.
+- Test functions start with `test_`, take no arguments and are marked `raises`.
+- A test file that runs no tests or skips a test fails the run. Never use `suite.skip[...]()`, `--skip`, `--skip-all` or `--only`.
+- Use `std.testing.prop` for properties that must hold for all inputs, with a fixed seed.
+- `just test-sanitize` rebuilds and runs every test file under AddressSanitizer and ThreadSanitizer.
+- **There is no code coverage.** Mojo's testing framework does not report coverage, so this project does not claim any. Do not add a coverage number from another tool.
+- Benchmarks live in `benchmarks/bench_*.mojo` and use `std.benchmark`. `just bench` is informational and is not a regression gate; `just code-typecheck` keeps the benchmarks compiling.
+
+## Justfile Conventions
+- **Use `printf` for colored or formatted output** — never `echo` with ANSI escape sequences, as some terminals won't render colors with `echo`. Plain `echo ""` is acceptable only for blank-line spacing.
+- **Add an empty `@echo ""` line before and after each target's command block** to visually separate output between targets.
+- **The `help` target must be a dedicated recipe** with manually written `printf` lines that group related commands and order them by typical execution flow (setup → run → code quality → testing). Never use `just --list`.
+- **The default target (`_default`) must call `just help`.**
+- **Every target must end with a clear status message**: green (`\033[32m`) on success, red (`\033[31m`) on failure with `exit 1`.
+- **Composite targets (e.g. `ci`) must fail fast**: use `set -e` or `&&` chaining.
+- Use `just init` to set up the project
+- Use `just run <arguments>` to execute the main program
+- Use `just destroy` to remove the toolchain environment and build output
+- Use `just ci` to run all validation checks (verbose)
+- Use `just ci-quiet` to run all validation checks (silent, fail-fast)
+
+## Project Structure
+- Application source lives in `src/`: `src/main.mojo` is the entry point, `src/{{package_name}}/` is the package
+- Tests live in `tests/`, benchmarks in `benchmarks/`, shell scripts in `scripts/`
+- **Input data is organized**: `data/input/`
+- **Output data is organized**: `data/output/`
+- **Never create Mojo files in the project root directory**
+
+## Error Handling
+- Fail fast — stop immediately on the first error, never continue past failures
+- Never catch and silently ignore errors
+- Raise errors with clear messages for missing or invalid data
+- Exit with code 1 if any operation fails, 0 if all succeeded

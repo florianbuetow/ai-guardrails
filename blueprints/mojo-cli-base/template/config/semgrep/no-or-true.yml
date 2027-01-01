@@ -1,0 +1,15 @@
+rules:
+  - id: mojo-cli-base.no-or-true-in-shell
+    languages: [generic]
+    severity: ERROR
+    message: >
+      '|| true' (and variants like '|| :', '|| exit 0', '|| /bin/true') silently
+      swallows command failures. If the command can legitimately fail, handle the
+      error explicitly. If it must not fail, let the non-zero exit code propagate
+      so the CI pipeline catches it.
+    pattern-regex: '\|\|\s*(?:[Tt]rue\b|:\s*$|exit\s+0|/bin/true\b)'
+    paths:
+      include:
+        - "*.sh"
+        - "*.bash"
+        - justfile

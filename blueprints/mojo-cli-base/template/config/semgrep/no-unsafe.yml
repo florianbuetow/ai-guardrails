@@ -1,0 +1,12 @@
+rules:
+  - id: mojo-cli-base.no-unsafe-code
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Unsafe pointers, 'unsafe_' APIs, foreign calls and raw MLIR bypass the
+      checks Mojo's ownership model provides. Use the safe collection and
+      span APIs instead.
+    pattern-regex: '(\bUnsafePointer\b|\bunsafe_\w+|\bexternal_call\b|__mlir_\w+)'
+    paths:
+      include:
+        - "src/**/*.mojo"

@@ -5,7 +5,7 @@ This file provides guidance to AI agents and AI-assisted development tools when 
 
 ## Repository Overview
 
-This repository contains Copier templates for Python, Java, Go, Elixir, C++, Godot and Unreal Engine games, Rust, Blood, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
+This repository contains Copier templates for Python, Java, Go, Elixir, C++, Godot and Unreal Engine games, Rust, Blood, Mojo, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
 
 ## Core Coding Principles
 
@@ -113,6 +113,18 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Semgrep rules: no `??`/`.unwrap_or` fallbacks, no discarded `try` results, no `@skip`, no `allow`/`affine` in `blood-lint.json`, no FFI or `std.Unsafe`, no `dbg(...)`, no `needs`/`provide` in the domain package, no `BLOOD_TOOLCHAIN` override, no `# shellcheck disable`
 - No formatting, coverage, vulnerability-scan or meta-linter step: Blood has no tool for any of them, so none is faked
 - `tests/languages/blood-cli-base.sh` requires the expected diagnostic for every violation, so a violation that fails for an incidental reason fails the suite
+
+### The Mojo CLI Template (`blueprints/mojo-cli-base`)
+
+- Mojo 1.3.0, pinned exactly in `pyproject.toml` and installed by uv (`uv sync` brings the compiler, `mblack` formatter, `mojo doc` and sanitizer support); no Python package is built
+- Official toolchain only: no third-party Mojo linters or mutation-testing tools
+- Architecture: `main -> cli -> application -> domain` inside one package under `src/`; `scripts/check-architecture.sh` rejects upward imports, relative imports, modules outside a layer, and input/output imports in the domain
+- Validation: `mojo format`, `mblack --check`, `mojo build --Werror`, `mojo doc --Werror --diagnose-missing-doc-strings`, Gitleaks, `uv lock --check`, codespell, ShellCheck, Semgrep generic-mode rules (Semgrep has no Mojo parser), pip-audit, `std.testing` and `std.testing.prop` tests run per file by `scripts/run-tests.sh`, and the same tests under `--sanitize=address` and `--sanitize=thread`
+- `scripts/run-tests.sh` fails a test file that runs no tests or skips one; `just bench` runs `std.benchmark` benchmarks, is informational and stays outside `ci`, while `code-typecheck` keeps the benchmarks compiling
+- Semgrep rules: no default parameter values, `.get(key, default)` or `.or_else(default)`, no `except: pass`, no checker, formatter or compiler-diagnostic suppression, no `suite.skip[...]()` or `--skip`/`--only` flags, no `UnsafePointer`/`unsafe_`/`external_call`/MLIR in `src/`, no `|| true`, no `# shellcheck disable`
+- No coverage (Mojo's testing framework reports none), no `--warn-on-unstable-apis` gate (it flags `print`, `range` and `len` in 1.3.0), and no performance regression gate: none is faked
+- On macOS, AddressSanitizer links Homebrew LLVM's runtime (`scripts/asan-runtime.sh`) because Apple's Clang runtime rejects the ABI Mojo emits. Only Apple Silicon macOS was run; Linux is unverified
+- `tests/languages/mojo-cli-base.sh` requires the expected diagnostic for every violation and fails a violation that declares none. The runner's `git clean` removes the untracked `uv.lock` between violations, so lockfile violations overlay their own `uv.lock`
 
 ### The Rattle CLI Template (`blueprints/rattle-cli-base`)
 
@@ -300,7 +312,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, python-colab-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, blood-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, python-colab-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, blood-cli-base, mojo-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

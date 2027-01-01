@@ -1,0 +1,22 @@
+# Mojo build artifacts
+build/
+*.mojoc
+*.mojopkg
+
+# Virtual environment holding the Mojo toolchain
+.venv/
+
+# Reports
+reports/
+
+# Editors
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Copier answers file
+.copier-answers.yml
