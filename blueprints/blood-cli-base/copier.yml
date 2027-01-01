@@ -1,0 +1,73 @@
+# Blood CLI Base Template Configuration
+# Minimum Copier version required
+_min_copier_version: "9.0.0"
+
+# Template settings
+_subdirectory: template
+_templates_suffix: ".template"
+_answers_file: .copier-answers.yml
+
+# Exclude patterns (extend defaults)
+_exclude:
+  - ".git"
+  - "build"
+  - "reports/"
+
+# Skip if exists (never overwrite these on update)
+_skip_if_exists:
+  - "src/"
+  - "tests/"
+  - "data/input/"
+  - "data/output/"
+
+# Messages
+_message_before_copy: |
+  Creating Blood project with full validation infrastructure.
+  Blood is pre-alpha: the project pins one exact compiler version.
+
+_message_after_copy: |
+  Project {{project_name}} created successfully!
+
+  Next steps:
+    cd {{project_name}}
+    just init    # Check tools and verify the compiler pin
+    just run     # Run the hello world program
+    just help    # See all available commands
+
+# Post-generation tasks
+_tasks:
+  - "git init -q"
+  - "mkdir -p .git/hooks && printf '%s\n' '#!/usr/bin/env sh' 'set -e' 'just ci-quiet' > .git/hooks/pre-commit"
+
+# Questions
+project_name:
+  type: str
+  help: Project name (e.g., my-blood-tool)?
+  validator: >-
+    {% if not (project_name | regex_search('^[a-zA-Z0-9]([a-zA-Z0-9_.-]*[a-zA-Z0-9])?$')) %}
+    Invalid project name. Use letters, digits, -, _, . only.
+    {% endif %}
+
+package_name:
+  type: str
+  help: Blood package and namespace root (e.g., my_blood_tool)?
+  default: "{{project_name | lower | replace('-', '_') | replace('.', '_')}}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Invalid package name. Use lowercase letters, digits and _, starting with a letter.
+    {% endif %}
+
+project_description:
+  type: str
+  help: Short description?
+  default: "A Blood CLI application"
+
+author_name:
+  type: str
+  help: Author name?
+  default: ""
+
+author_email:
+  type: str
+  help: Author email?
+  default: ""

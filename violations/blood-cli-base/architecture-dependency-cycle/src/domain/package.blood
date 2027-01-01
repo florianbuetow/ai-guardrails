@@ -1,0 +1,6 @@
+Package {
+    name: "test_blood_project.domain"
+    version: "0.1.0"
+    caps: []
+    deps: [Dep { name: "test_blood_project.cli" }]
+}

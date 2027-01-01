@@ -1,0 +1,8 @@
+namespace {{package_name}}.application
+
+/// The line the program prints, including its line ending.
+pub fn hello_line() -> str {
+    let line = {{package_name}}.domain.greeting("world")
+    line.push("\n")
+    line
+}

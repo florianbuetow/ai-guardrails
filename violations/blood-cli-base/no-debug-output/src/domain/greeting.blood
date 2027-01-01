@@ -1,0 +1,7 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    let seen = dbg(name.clone())
+    "Hello, ${seen}!"
+}

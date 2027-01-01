@@ -1,0 +1,11 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}
+
+/// The recipient stored on disk.
+pub fn stored_name() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text("name.txt")?
+}

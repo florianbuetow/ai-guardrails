@@ -1,0 +1,12 @@
+rules:
+  - id: blood-cli-base.no-silent-error-discard
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not discard failures. Binding a `try` result to `_` or collapsing it
+      into an `Option` drops the error. Propagate it with `?` or handle each
+      named failure in a `catch` arm.
+    pattern-regex: '(let\s+_[A-Za-z0-9_]*\s*(:[^=\n]+)?=\s*try\b|:\s*Option<[^=\n]*=\s*try\b)'
+    paths:
+      include:
+        - "*.blood"

@@ -1,0 +1,5 @@
+namespace {{package_name}}.application
+
+test "hello line greets the world and ends the line" {
+    assert hello_line() == "Hello, world!\n"
+}

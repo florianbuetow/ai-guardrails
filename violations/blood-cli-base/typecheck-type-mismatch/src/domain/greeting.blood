@@ -1,0 +1,11 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}
+
+/// The number of greetings sent so far.
+pub fn greeting_count() -> u64 {
+    "none"
+}

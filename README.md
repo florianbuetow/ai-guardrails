@@ -2,7 +2,7 @@
 
 ![Made with AI](https://img.shields.io/badge/Made%20with-AI-333333?labelColor=f00) ![Verified by Humans](https://img.shields.io/badge/Verified%20by-Humans-333333?labelColor=brightgreen)
 
-Copier templates for Python, Java, Go, Elixir, C++, Vulkan, Godot and Unreal Engine 3D games, Rust, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
+Copier templates for Python, Java, Go, Elixir, C++, Vulkan, Godot and Unreal Engine 3D games, Rust, Blood, Rattle, Kotlin, Scala, Clojure, React/Vite/TypeScript, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, native Swift macOS applications, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start.
 
 ## Quick Start
 
@@ -106,6 +106,15 @@ behavior and performance measurements still run on the Raspberry Pi.
 ```bash
 copier copy https://github.com/florianbuetow/ai-guardrails/blueprints/rust-cli-base my-rust-project
 cd my-rust-project
+just init
+just run
+```
+
+**Blood CLI:**
+
+```bash
+copier copy https://github.com/florianbuetow/ai-guardrails/blueprints/blood-cli-base my-blood-project
+cd my-blood-project
 just init
 just run
 ```
@@ -252,6 +261,7 @@ for the commands and configuration.
 | [**unreal-cpp-3dgame-base**](blueprints/unreal-cpp-3dgame-base/) | Unreal Engine 5.9.0, C++ | Editable rotating cube, first-person controls, Unreal Automation tests and Development and Shipping packages |
 | [**raspberry-pi-cpp-base**](blueprints/raspberry-pi-cpp-base/) | C++20, Linux ARM64 | Raspberry Pi apps with GCC and Clang builds, CMake/Ninja, Docker, NEON-ready interfaces, architecture checks, static analysis, sanitizers, coverage, CLI and installed-artifact tests |
 | [**rust-cli-base**](blueprints/rust-cli-base/) | Rust 2024 | CLI apps with [clippy](https://github.com/rust-lang/rust-clippy), [cargo-geiger](https://github.com/geiger-rs/cargo-geiger), [cargo-machete](https://github.com/bnjbvr/cargo-machete), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [cargo-nextest](https://github.com/nextest-rs/nextest), [grcov](https://github.com/mozilla/grcov) |
+| [**blood-cli-base**](blueprints/blood-cli-base/) | Blood 0.0.30 (pre-alpha) | CLI apps for macOS, Linux and Windows with [Blood](https://github.com/anomalyco/blood) `check`, `lint`, dead-code detection, property tests and AddressSanitizer runs, capability ceilings per package, [Semgrep](https://semgrep.dev/), [codespell](https://github.com/codespell-project/codespell), [ShellCheck](https://www.shellcheck.net/) and [shfmt](https://github.com/mvdan/sh) |
 | [**rattle-cli-base**](blueprints/rattle-cli-base/) | Rattle | Verified CLIs on x86-64 Linux, or on Apple Silicon macOS through `just vm-ci` (Colima with Rosetta): Bazel proof checking down to the executable ([Rattle](https://github.com/anthropics/rattle), AnTT), proof-integrity and FFI rules, the Rattle formatter, a pinned toolchain audit, and `#[test]` runs |
 | [**kotlin-cli-base**](blueprints/kotlin-cli-base/) | Kotlin 2.1+ | CLI apps with [Gradle](https://gradle.org/), [ktlint](https://pinterest.github.io/ktlint/), [detekt](https://detekt.dev/), [Kover](https://github.com/Kotlin/kotlinx-kover), [Konsist](https://docs.konsist.lemonappdev.com/), [JUnit 5](https://junit.org/) |
 | [**scala-cli-base**](blueprints/scala-cli-base/) | Scala 3.3 LTS | CLI apps with [sbt](https://www.scala-sbt.org/), [Scalafmt](https://scalameta.org/scalafmt/), [Scalafix](https://scalacenter.github.io/scalafix/), [WartRemover](https://www.wartremover.org/), [MUnit](https://scalameta.org/munit/), [ArchUnit](https://www.archunit.org/), and [scoverage](https://github.com/scoverage/sbt-scoverage) |
@@ -298,6 +308,8 @@ and never updates it; `just performance-baseline` is the explicit recalibration 
 reviewed runner changes.
 
 The MMIXAL template supports GCC/Clang on macOS/Linux and MSVC on Windows. It is deliberately self-contained. It builds vendored generated MMIXware C sources and its validator locally, then uses `mmixal`, `mmotype`, and `mmix` for assembly, object structure, runtime, state, and instruction-profile checks. It does not use Semgrep, Gitleaks, codespell, external rule packs, containers, hosted APIs, or downloaded validation data.
+
+The Blood template pins Blood 0.0.30, which is pre-alpha. `blood check` covers types, ownership and package boundaries, `blood lint` fails on warnings and advice, and `blood lint --dead` finds unreachable definitions. The three packages form `cli -> application -> domain`: the compiler rejects upward imports and dependency cycles, and a manifest check keeps host capabilities in the `cli` package only. Tests run with `blood test`, again under AddressSanitizer, and as a black-box test of the built executable. There is no formatting, coverage or vulnerability-scan step because Blood has no tool for any of them yet. The generated CI was run on Apple Silicon macOS; Linux and Windows are supported by Blood (Windows experimentally) but the template was not run there.
 
 The shell scripts template targets both macOS and Linux. Its CI parses the POSIX source with Bash, dash, BusyBox ash, ksh, and zsh, while `checkbashisms` rejects shell-specific constructs that would break `/bin/sh` portability.
 
@@ -397,7 +409,7 @@ Use these plugins after scaffolding a project with AI Guardrails to maintain cod
 - **copier** - Template engine ([installation guide](https://copier.readthedocs.io/))
 
 Each template has its own language-specific prerequisites. See the template READMEs for details:
-[Python](blueprints/python-cli-base/) | [Python Colab](blueprints/python-colab-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Unreal C++ 3D Game](blueprints/unreal-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
+[Python](blueprints/python-cli-base/) | [Python Colab](blueprints/python-colab-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Unreal C++ 3D Game](blueprints/unreal-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Blood](blueprints/blood-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
 
 ## Installation
 
@@ -423,7 +435,7 @@ just run
 ```
 
 The `just create` command takes two arguments:
-1. Template name (e.g., `python-cli-base`, `python-colab-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `unreal-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
+1. Template name (e.g., `python-cli-base`, `python-colab-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `unreal-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `blood-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
 2. Target directory (absolute or relative path where the project will be created)
 
 **Method 2: Using Copier directly**
@@ -466,6 +478,7 @@ just test-elixir-otp-base             # Run Elixir baseline + violation tests
 just test-cpp-cli-base                # Run C++ baseline + violation tests
 just test-cpp-3dgame-base             # Run C++ 3D game baseline + violation tests
 just test-rust-cli-base               # Run Rust baseline + violation tests
+just test-blood-cli-base              # Run Blood baseline + violation tests
 just test-rattle-cli-base-contracts   # Run Rattle render contracts and static guardrail violations (any host)
 just test-rattle-cli-base             # Run Rattle baseline + violation tests (x86-64 Linux with AVX2)
 just test-kotlin-cli-base             # Run Kotlin baseline + violation tests
@@ -547,6 +560,7 @@ ai-guardrails/
 │   ├── unreal-cpp-3dgame-base/             # Unreal Engine C++ rotating cube
 │   ├── raspberry-pi-cpp-base/               # 64-bit Raspberry Pi C++ template
 │   ├── rust-cli-base/                       # Rust CLI template
+│   ├── blood-cli-base/                      # Blood CLI template
 │   ├── rattle-cli-base/                     # Rattle verified CLI template
 │   ├── kotlin-cli-base/                     # Kotlin CLI template
 │   ├── scala-cli-base/                      # Scala CLI template
@@ -577,6 +591,7 @@ ai-guardrails/
 │       ├── cpp-cli-base.sh
 │       ├── cpp-3dgame-base.sh
 │       ├── rust-cli-base.sh
+│       ├── blood-cli-base.sh
 │       ├── rattle-cli-base.sh
 │       ├── kotlin-cli-base.sh
 │       ├── scala-cli-base.sh
@@ -600,6 +615,7 @@ ai-guardrails/
 │   ├── unreal-cpp-3dgame-base/
 │   ├── raspberry-pi-cpp-base/
 │   ├── rust-cli-base/
+│   ├── blood-cli-base/
 │   ├── rattle-cli-base/
 │   ├── kotlin-cli-base/
 │   ├── scala-cli-base/

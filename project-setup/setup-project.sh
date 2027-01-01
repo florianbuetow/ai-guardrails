@@ -144,6 +144,9 @@ case "$TEMPLATE_NAME" in
   rust-cli-base)
     PROJECT_DESCRIPTION="A Rust CLI application"
     ;;
+  blood-cli-base)
+    PROJECT_DESCRIPTION="A Blood CLI application"
+    ;;
   rattle-cli-base)
     PROJECT_DESCRIPTION="A verified Rattle CLI application"
     ;;

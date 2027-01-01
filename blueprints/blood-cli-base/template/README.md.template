@@ -1,0 +1,129 @@
+# {{project_name}}
+
+{{project_description}}
+
+> Blood is early pre-alpha and changes with every release. This project pins Blood **0.0.30** in `workspace.blood`.
+
+## Repository Structure
+
+```
+{{project_name}}/
+├── workspace.blood         # Workspace members and the compiler pin
+├── package.lock            # Locked dependencies
+├── blood-lint.json         # Lint configuration (naming rules on)
+├── .pre-commit-config.yaml # Pre-commit hooks configuration
+├── .gitignore              # Git ignore patterns
+├── justfile                # Task runner with build/test/validation commands
+├── AGENTS.md               # AI agent development rules
+├── README.md               # This file
+├── src/                    # Source code, one Blood package per layer
+│   ├── cli/                # Entry point; the only package with host capabilities
+│   ├── application/        # Use cases
+│   └── domain/             # Pure logic
+├── tests/                  # Black-box test of the built executable
+│   └── cli_blackbox.sh
+├── scripts/                # Utility scripts
+│   └── check-manifests.sh  # Compiler pin and capability policy
+├── data/                   # Data files
+│   ├── input/             # Input data files
+│   └── output/            # Generated output files
+├── config/                 # Configuration files
+│   ├── semgrep/           # Semgrep static analysis rules
+│   └── codespell/         # Spell-check configuration
+└── build/                  # Build output (not in git)
+```
+
+## Prerequisites
+
+- **Blood 0.0.30** - ([install guide](https://github.com/anomalyco/blood#get-started), or `brew install anomalyco/tap/blood`)
+- **Clang 16+** - Xcode Command Line Tools on macOS; LLVM with `lld-link`, Visual Studio Build Tools and the Windows SDK on Windows
+- **just** - Command runner ([installation guide](https://github.com/casey/just#installation))
+- **codespell** - Spell checker (`pip install codespell`)
+- **semgrep** - Static analysis (`pip install semgrep`)
+- **ShellCheck** and **shfmt** - Shell script checks
+
+### Platforms
+
+| Platform | State |
+|----------|-------|
+| macOS 15+ on Apple Silicon | Verified |
+| Linux x86-64 and arm64 | Supported by Blood; this template was not run there |
+| Windows 10/11 x86-64 | Experimental in Blood; this template was not run there. Recipes need Git Bash, and each compiler version must be installed by hand |
+
+## Setup
+
+Initialize the project environment:
+
+```bash
+just init
+```
+
+This checks the required tools and verifies the compiler pin and `package.lock`.
+
+## Usage
+
+Run the main application:
+
+```bash
+just run
+```
+
+Build the release executable into `build/`:
+
+```bash
+just build
+```
+
+See all available commands:
+
+```bash
+just help
+```
+
+## Development
+
+### Code Quality
+
+- `just code-typecheck` - Check types, ownership and package boundaries (`blood check`)
+- `just code-lint` - Run `blood lint`; warnings and advice both fail
+- `just code-deadcode` - Find definitions that nothing reaches (`blood lint --dead`)
+- `just code-security` - Check the compiler pin and capability ceilings
+- `just code-deps` - Verify `package.lock` without network access
+- `just code-spell` - Check spelling
+- `just code-shell` - Check shell scripts (shfmt, ShellCheck)
+- `just code-semgrep` - Run custom static analysis
+
+### Testing
+
+- `just test` - Run unit and property tests (`blood test`)
+- `just test-sanitize` - Run tests under AddressSanitizer
+- `just test-cli` - Build the executable and test it black-box
+
+### CI
+
+- `just ci` - Run all validation checks (verbose)
+- `just ci-quiet` - Run all checks (silent, fail-fast)
+
+Blood has no formatter, coverage tool or vulnerability scanner yet, so the pipeline has no such steps.
+
+### Updating Blood
+
+```bash
+blood pkg update
+blood rewrite --to X.Y.Z --apply
+just ci
+```
+
+`blood rewrite --to` migrates the sources and raises the `toolchain` pin. It does not run on Windows.
+
+## Project Rules
+
+See [AGENTS.md](AGENTS.md) for detailed development guidelines including:
+- Blood error handling rules (propagate with `?`, no `??` fallbacks)
+- The `cli -> application -> domain` architecture
+- Testing requirements
+- Project structure conventions
+
+## License
+
+<!-- Add your license here -->

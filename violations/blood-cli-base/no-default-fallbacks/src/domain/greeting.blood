@@ -1,0 +1,11 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}
+
+/// How often to repeat the greeting.
+pub fn repeat_count(text: str) -> u64 {
+    std.num.parse_u64(text) ?? 1
+}

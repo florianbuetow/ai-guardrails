@@ -1,0 +1,11 @@
+rules:
+  - id: blood-cli-base.no-skip-tests
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not skip tests with @skip. Tests must either pass or fail. Fix the
+      underlying issue instead of skipping the test.
+    pattern-regex: '@skip\b'
+    paths:
+      include:
+        - "*.blood"

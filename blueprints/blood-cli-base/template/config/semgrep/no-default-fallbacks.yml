@@ -1,0 +1,12 @@
+rules:
+  - id: blood-cli-base.no-default-fallbacks
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not replace a failure or a missing value with a default. `??` and
+      `.unwrap_or(...)` hide the underlying problem. Propagate the failure with
+      `?` or handle each named failure in a `catch` arm.
+    pattern-regex: '(\?\?|\.unwrap_or(_else|_default)?\()'
+    paths:
+      include:
+        - "*.blood"

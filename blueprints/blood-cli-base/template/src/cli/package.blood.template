@@ -1,0 +1,7 @@
+Package {
+    name: "{{package_name}}.cli"
+    version: "0.1.0"
+    entry: "{{package_name}}.cli.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "{{package_name}}.application" }]
+}

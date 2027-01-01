@@ -1,0 +1,110 @@
+# AGENTS.md
+
+This file provides guidance to AI agents and AI-assisted development tools when working on this codebase.
+
+## Project Overview
+
+{{project_description}}
+
+- **Language**: Blood 0.0.30 (pre-alpha; pinned exactly in `workspace.blood`)
+- **Build system**: the `blood` command
+- **Task runner**: Just (`justfile`)
+- **Architecture**: `cli -> application -> domain`, one Blood package per layer
+
+Blood changes with every release and has no backward compatibility before 1.0. Your training data may be out of date: run `blood guide` (and `blood guide list` for topics) before writing unfamiliar syntax, and `blood show --docs NAME` to read a definition.
+
+## Build & Test Commands
+
+- `just help` -- Show all available commands
+- `just init` -- Check tools and verify the compiler pin and `package.lock`
+- `just run` -- Run the application
+- `just build` -- Build the release executable into `build/`
+- `just test` -- Run unit and property tests
+- `just ci` -- Run the full CI pipeline
+- `just ci-quiet` -- Run CI silently (only show output on errors)
+- `just destroy` -- Remove build artifacts and reports
+
+## Justfile Conventions
+- **Use `printf` for colored or formatted output** — never `echo` with ANSI escape sequences, as some terminals won't render colors with `echo`. Plain `echo ""` is acceptable only for blank-line spacing.
+- **Add an empty `@echo ""` line before and after each target's command block** to visually separate output between targets.
+- **The `help` target must be a dedicated recipe** with manually written `printf` lines that group related commands and order them by typical execution flow (setup → run → code quality → testing). Never use `just --list`.
+- **The default target (`_default`) must call `just help`.**
+- **Every target must end with a clear status message**: green (`\033[32m`) on success, red (`\033[31m`) on failure with `exit 1`.
+- **Composite targets (e.g. `ci`) must fail fast**: use `set -e` or `&&` chaining.
+- Recipes run in `sh` on macOS and Linux and in Git Bash on Windows; keep them portable.
+
+## General Coding Principles
+
+- **Do not preserve backward compatibility.** Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- **Choose the simplest implementation that fully meets the current requirements.** Avoid speculative abstractions, configuration, and indirection.
+- **Grow the system in layers.** Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
+- **Keep components modular and concerns clearly separated.**
+- **Prefer established, well-maintained libraries when they reduce overall complexity or improve reliability.** Search first-party packages with `blood pkg search` before writing a helper.
+- **Make architectural decisions for the long term.** Do not accept a stopgap that only works for now and is meant to be replaced later.
+- **Fail fast — never swallow errors.** Propagate failures with `?` or handle each named failure in a `catch` arm. No `??`, no `.unwrap_or()`, no catch-all arms that drop the failure.
+- **Never assume any default values anywhere.** Check for required values explicitly and fail if something is missing. Default values mask underlying issues and make them hard to debug.
+- **Never suppress checks.** Fix the underlying issue instead. No `allow` or `affine` entries in `blood-lint.json`, no `@skip` on tests, no `# shellcheck disable`.
+
+## Code Style & Conventions
+
+### Blood Rules
+
+- Use the `just` recipes; they call `blood` with the right arguments
+- Never set `BLOOD_TOOLCHAIN`; change the `toolchain` pin in `workspace.blood` instead and migrate with `blood rewrite --to X.Y.Z`
+- Declare host access with `needs { ... }` and failures with `fails { ... }`
+- Mark exported items `pub` and hidden items `priv`; every `pub` item has a `///` doc comment
+- Put tests in a sibling `*_tests.blood` file; every test asserts something
+- No native code: no `ffi`, `allow_ffi`, `allow_callbacks`, `extern service`, `@export`, `@c_fn` or `std.Unsafe`
+- Remove `dbg(...)` before committing
+- Blood has no formatter yet; follow the layout of the existing files
+
+### Architecture
+
+```
+src/cli/           -- package {{package_name}}.cli: entry point, the only package with host capabilities
+src/application/   -- package {{package_name}}.application: use cases, caps: []
+src/domain/        -- package {{package_name}}.domain: pure logic, caps: [], no needs or provide
+```
+
+- Dependencies point inward only. `blood check` rejects an import of a package that the manifest does not list, and rejects dependency cycles.
+- Every `package.blood` declares `caps`. Only `src/cli/package.blood` may list capabilities.
+- The domain package may not declare `needs { ... }` or `provide { ... }`.
+
+### Project Structure
+
+```
+src/           -- Blood packages (one folder per layer)
+tests/         -- Black-box test of the built executable
+config/        -- Tool configuration (semgrep rules, codespell)
+scripts/       -- Utility scripts (manifest policy check)
+data/          -- Input/output data directories
+build/         -- Build output (not in git)
+```
+
+### CI Pipeline Order
+
+The CI pipeline runs checks in this order (fail-fast):
+1. `check` -- Prerequisites
+2. `init` -- Verify the compiler pin and `package.lock`
+3. `code-typecheck` -- `blood check` (types, ownership, package boundaries)
+4. `code-lint` -- `blood lint`; warnings and advice both fail
+5. `code-deadcode` -- `blood lint --dead`
+6. `code-security` -- compiler pin and capability ceilings in the manifests
+7. `code-deps` -- `blood pkg fetch --frozen`
+8. `code-spell` -- codespell
+9. `code-shell` -- shfmt and ShellCheck
+10. `code-semgrep` -- Semgrep custom rules
+11. `test` -- `blood test`
+12. `test-sanitize` -- `blood test --asan`
+13. `test-cli` -- build the executable and test it black-box
+
+There is no formatting, coverage or vulnerability-scan step: Blood has no tool for any of them yet.
+
+### Error Handling Pattern
+
+```blood
+pub fn page_size() -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let text = std.sys.Fs.read_text("page_size.txt")?
+    std.num.parse_u64(text.trim())?
+}
+```

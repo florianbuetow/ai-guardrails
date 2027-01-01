@@ -66,6 +66,7 @@ help:
 	@printf "    %-36s %s\n" "unreal-cpp-3dgame-base" "Unreal Engine 5.9.0 C++ rotating cube"
 	@printf "    %-36s %s\n" "raspberry-pi-cpp-base" "64-bit Raspberry Pi C++ application"
 	@printf "    %-36s %s\n" "rust-cli-base" "Rust CLI application"
+	@printf "    %-36s %s\n" "blood-cli-base" "Blood CLI application"
 	@printf "    %-36s %s\n" "rattle-cli-base" "Rattle verified CLI application (x86-64 Linux)"
 	@printf "    %-36s %s\n" "kotlin-cli-base" "Kotlin CLI application"
 	@printf "    %-36s %s\n" "scala-cli-base" "Scala CLI application"
@@ -96,6 +97,7 @@ help:
 	@printf "  %-40s %s\n" "baseline-unreal-cpp-3dgame-base" "Generate Unreal C++ game and run just init and just ci"
 	@printf "  %-40s %s\n" "baseline-raspberry-pi-cpp-base" "Generate Raspberry Pi C++ template and run container CI"
 	@printf "  %-40s %s\n" "baseline-rust-cli-base" "Generate Rust template and run just ci"
+	@printf "  %-40s %s\n" "baseline-blood-cli-base" "Generate Blood template and run just ci"
 	@printf "  %-40s %s\n" "baseline-rattle-cli-base" "Generate Rattle template and run just ci (x86-64 Linux)"
 	@printf "  %-40s %s\n" "baseline-kotlin-cli-base" "Generate Kotlin template and run just ci"
 	@printf "  %-40s %s\n" "baseline-scala-cli-base" "Generate Scala template and run just ci"
@@ -130,6 +132,7 @@ help:
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-contracts" "Test Raspberry Pi C++ render contracts without Docker"
 	@printf "  %-40s %s\n" "test-raspberry-pi-cpp-base" "Run Raspberry Pi C++ container baseline + violation tests"
 	@printf "  %-40s %s\n" "test-rust-cli-base" "Run Rust baseline + violation tests"
+	@printf "  %-40s %s\n" "test-blood-cli-base" "Run Blood baseline + violation tests"
 	@printf "  %-40s %s\n" "test-rattle-cli-base-contracts" "Test Rattle render contracts and static guardrails"
 	@printf "  %-40s %s\n" "test-rattle-cli-base" "Run Rattle baseline + violation tests (x86-64 Linux)"
 	@printf "  %-40s %s\n" "test-kotlin-cli-base" "Run Kotlin baseline + violation tests"
@@ -416,6 +419,12 @@ baseline-rust-cli-base:
 	@./tests/run-tests.sh rust-cli-base baseline && printf "\033[32m✓ rust-cli-base baseline passed\033[0m\n" || { printf "\033[31m✗ rust-cli-base baseline failed\033[0m\n"; exit 1; }
 	@echo ""
 
+# Generate Blood template and run just ci
+baseline-blood-cli-base:
+	@echo ""
+	@./tests/run-tests.sh blood-cli-base baseline && printf "\033[32m✓ blood-cli-base baseline passed\033[0m\n" || { printf "\033[31m✗ blood-cli-base baseline failed\033[0m\n"; exit 1; }
+	@echo ""
+
 # Generate Rattle template and run just ci (needs x86-64 Linux with AVX2)
 baseline-rattle-cli-base:
 	@echo ""
@@ -666,6 +675,12 @@ test-cpp-3dgame-base-linux:
 test-rust-cli-base:
 	@echo ""
 	@./tests/run-tests.sh rust-cli-base && printf "\033[32m✓ rust-cli-base tests passed\033[0m\n" || { printf "\033[31m✗ rust-cli-base tests failed\033[0m\n"; exit 1; }
+	@echo ""
+
+# Test the Blood template (baseline + violations)
+test-blood-cli-base:
+	@echo ""
+	@./tests/run-tests.sh blood-cli-base && printf "\033[32m✓ blood-cli-base tests passed\033[0m\n" || { printf "\033[31m✗ blood-cli-base tests failed\033[0m\n"; exit 1; }
 	@echo ""
 
 # Test Rattle render contracts and static guardrails (any host)

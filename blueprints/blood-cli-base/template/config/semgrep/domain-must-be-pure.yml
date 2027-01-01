@@ -1,0 +1,12 @@
+rules:
+  - id: blood-cli-base.domain-must-be-pure
+    languages: [generic]
+    severity: ERROR
+    message: >
+      The domain package is pure: it may not declare `needs { ... }` or
+      `provide { ... }`. Move host access to the cli package and pass plain
+      values into the domain.
+    pattern-regex: '\b(needs|provide)\s*\{'
+    paths:
+      include:
+        - "/src/domain/**/*.blood"

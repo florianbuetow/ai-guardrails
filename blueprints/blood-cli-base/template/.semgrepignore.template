@@ -1,0 +1,8 @@
+# Include .gitignore patterns
+:include .gitignore
+
+# Build output
+build/
+
+# Reports
+reports/

@@ -1,0 +1,11 @@
+rules:
+  - id: blood-cli-base.no-lint-suppression
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not switch off lint rules. `allow` and `affine` entries in
+      blood-lint.json silence `blood lint`. Fix the finding instead.
+    pattern-regex: '"(allow|affine)"\s*:'
+    paths:
+      include:
+        - "blood-lint.json"

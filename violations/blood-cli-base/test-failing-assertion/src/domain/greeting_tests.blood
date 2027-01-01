@@ -1,0 +1,5 @@
+namespace test_blood_project.domain
+
+test "greeting addresses the recipient" {
+    assert greeting("world") == "Goodbye, world!"
+}

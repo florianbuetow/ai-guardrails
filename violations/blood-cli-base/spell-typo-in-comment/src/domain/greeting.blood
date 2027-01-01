@@ -1,0 +1,6 @@
+namespace test_blood_project.domain
+
+/// The greeting the recipient will recieve.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}

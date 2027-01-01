@@ -1,0 +1,12 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}
+
+/// Whether `text` is a number.
+pub fn is_number(text: str) -> bool {
+    let parsed: Option<u64> = try std.num.parse_u64(text)
+    parsed.is_some()
+}

@@ -1,0 +1,11 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}
+
+/// A farewell nobody calls.
+pub fn farewell(name: str) -> str {
+    "Goodbye, ${name}!"
+}

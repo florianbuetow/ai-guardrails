@@ -1,0 +1,6 @@
+namespace {{package_name}}.cli
+
+/// Writes the greeting to standard output.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out({{package_name}}.application.hello_line())?
+}

@@ -5,7 +5,7 @@ This file provides guidance to AI agents and AI-assisted development tools when 
 
 ## Repository Overview
 
-This repository contains Copier templates for Python, Java, Go, Elixir, C++, Godot and Unreal Engine games, Rust, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
+This repository contains Copier templates for Python, Java, Go, Elixir, C++, Godot and Unreal Engine games, Rust, Blood, Kotlin, Scala, Clojure, TypeScript (React), Rattle, TypeScript MCP servers, Node.js TypeScript CLIs, portable shell scripts, ARM64 macOS assembly, and MMIX assembly that enforce strict validation guardrails on AI-generated code — catching antipatterns, suppressing silent defaults, and providing immediate feedback so AI agents write better, more maintainable code from the start. The language-independent `ai-docs` template adds an agent-oriented knowledge base (`docs/`, `ARCHITECTURE.md`, and an `AGENTS.md` section mapping them) to an existing project.
 
 ## Core Coding Principles
 
@@ -103,6 +103,16 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Project structure: src/, tests/, scripts/, data/
 - Validation: rustfmt, clippy (pedantic+nursery+cargo), cargo check, cargo-geiger, cargo-machete, semgrep, codespell, cargo-deny, cargo-nextest, grcov
 - Conventions: Justfile workflow, anyhow+thiserror error handling, no .unwrap(), no #[allow(...)], no unsafe
+
+### The Blood CLI Template (`blueprints/blood-cli-base`)
+
+- Blood 0.0.30 (pre-alpha, no backward compatibility before 1.0), pinned exactly with `toolchain` in `workspace.blood`; a bump needs `blood rewrite --to X.Y.Z` and a rerun of `just test-blood-cli-base`
+- Hosts: Apple Silicon macOS 15+, Linux x86-64/arm64, Windows 10/11 x86-64 (experimental in Blood; recipes run in Git Bash). Only macOS was run; Linux and Windows are unverified
+- Architecture: `cli -> application -> domain`, one Blood package per layer under `src/`; `blood check` rejects undeclared upward imports and dependency cycles, and `scripts/check-manifests.sh` requires `caps` on every package and `caps: []` on `application` and `domain`
+- Validation: `blood check`, `blood lint` (warnings and advice both fail, naming rules on), `blood lint --dead`, manifest policy, `blood pkg fetch --frozen`, codespell, ShellCheck, shfmt, Semgrep text-pattern rules (Semgrep has no Blood parser), `blood test`, `blood test --asan`, and a black-box test of the built executable
+- Semgrep rules: no `??`/`.unwrap_or` fallbacks, no discarded `try` results, no `@skip`, no `allow`/`affine` in `blood-lint.json`, no FFI or `std.Unsafe`, no `dbg(...)`, no `needs`/`provide` in the domain package, no `BLOOD_TOOLCHAIN` override, no `# shellcheck disable`
+- No formatting, coverage, vulnerability-scan or meta-linter step: Blood has no tool for any of them, so none is faked
+- `tests/languages/blood-cli-base.sh` requires the expected diagnostic for every violation, so a violation that fails for an incidental reason fails the suite
 
 ### The Rattle CLI Template (`blueprints/rattle-cli-base`)
 
@@ -290,7 +300,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, python-colab-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, python-colab-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, blood-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

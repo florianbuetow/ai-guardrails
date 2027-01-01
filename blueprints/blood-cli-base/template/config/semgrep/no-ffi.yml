@@ -1,0 +1,12 @@
+rules:
+  - id: blood-cli-base.no-ffi
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Native code is forbidden. FFI declarations, `allow_ffi`,
+      `allow_callbacks`, `@export`, `@c_fn` and `std.Unsafe` run outside
+      Blood's ownership and capability checks.
+    pattern-regex: '(\ballow_ffi\b|\ballow_callbacks\b|\bffi\s*:|\bextern\s+service\b|\bstd\.Unsafe\b|@export\b|@c_fn\b)'
+    paths:
+      include:
+        - "*.blood"

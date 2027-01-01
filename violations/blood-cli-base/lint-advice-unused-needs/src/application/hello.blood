@@ -1,0 +1,13 @@
+namespace test_blood_project.application
+
+/// The line the program prints, including its line ending.
+pub fn hello_line() -> str {
+    let line = test_blood_project.domain.greeting("world")
+    line.push("\n")
+    line
+}
+
+/// The number of lines the program prints.
+pub fn line_count() -> u64 needs { std.sys.Fs } {
+    1
+}

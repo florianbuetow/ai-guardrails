@@ -1,0 +1,7 @@
+namespace test_blood_project.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    let repeat = std.num.parse_u64(name) catch { _ => 1 }
+    "Hello, ${name}! (${repeat})"
+}

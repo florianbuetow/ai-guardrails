@@ -1,0 +1,8 @@
+namespace {{package_name}}.cli
+
+test "main writes the greeting to standard output" {
+    provide { std.sys.Stdio.Capture } {
+        main()?
+        assert std.sys.Stdio.Capture.stdout_text()? == "Hello, world!\n"
+    }
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "{{package_name}}.application"
+    version: "0.1.0"
+    caps: []
+    deps: [Dep { name: "{{package_name}}.domain" }]
+}

@@ -1,0 +1,7 @@
+Package {
+    name: "test_blood_project.cli"
+    version: "0.1.0"
+    entry: "test_blood_project.cli.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "test_blood_project.application", allow_ffi: true }]
+}

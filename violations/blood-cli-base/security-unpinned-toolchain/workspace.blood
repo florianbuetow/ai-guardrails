@@ -1,0 +1,3 @@
+Workspace {
+    members: ["src/cli", "src/application", "src/domain"]
+}

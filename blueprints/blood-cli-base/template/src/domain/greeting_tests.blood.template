@@ -1,0 +1,10 @@
+namespace {{package_name}}.domain
+
+test "greeting addresses the recipient" {
+    assert greeting("world") == "Hello, world!"
+}
+
+test "greeting keeps every name intact" (seed: u64, mut random: std.Tape) {
+    let name = "user${random.pick(1000)}"
+    assert greeting(name) == "Hello, ${name}!"
+}

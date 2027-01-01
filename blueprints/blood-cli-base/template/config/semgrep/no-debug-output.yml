@@ -1,0 +1,11 @@
+rules:
+  - id: blood-cli-base.no-debug-output
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Remove dbg(...) before committing. Report through `std.sys.Stdio` or
+      `std.Log` instead.
+    pattern-regex: '\bdbg\('
+    paths:
+      include:
+        - "*.blood"

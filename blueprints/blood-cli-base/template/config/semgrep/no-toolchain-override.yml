@@ -1,0 +1,12 @@
+rules:
+  - id: blood-cli-base.no-toolchain-override
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Do not override the compiler pin. BLOOD_TOOLCHAIN bypasses the
+      `toolchain` version in workspace.blood. Change the pin instead.
+    pattern-regex: '\bBLOOD_TOOLCHAIN\b'
+    paths:
+      include:
+        - "*.sh"
+        - "justfile"

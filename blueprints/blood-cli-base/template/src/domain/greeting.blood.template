@@ -1,0 +1,6 @@
+namespace {{package_name}}.domain
+
+/// The greeting addressed to `name`.
+pub fn greeting(name: str) -> str {
+    "Hello, ${name}!"
+}

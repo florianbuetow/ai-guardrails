@@ -1,0 +1,7 @@
+namespace test_blood_project.domain
+
+test "greeting addresses the recipient" {
+    let text = greeting("world")
+    let size = text.len()
+    let total = size + 1
+}
