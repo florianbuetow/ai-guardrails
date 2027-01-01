@@ -1,0 +1,5 @@
+[runtime]
+profile = "colab"
+data_dir = "/content/{{project_name}}/data/input"
+output_dir = "/content/{{project_name}}/data/output"
+device = "cuda"

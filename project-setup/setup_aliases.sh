@@ -14,6 +14,7 @@ SETUP_DIR="$TEMPLATES_DIR/project-setup"
 # Alias name -> setup script (one entry per template)
 ALIASES=(
   "newpy:setup-project-python-cli-base-claude.sh"
+  "newpycolab:setup-project-python-colab-base-claude.sh"
   "newjava:setup-project-java-cli-base-claude.sh"
   "newgo:setup-project-go-cli-base-claude.sh"
   "newcpp:setup-project-cpp-cli-base-claude.sh"

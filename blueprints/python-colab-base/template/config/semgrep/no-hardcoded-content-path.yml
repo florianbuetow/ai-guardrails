@@ -1,0 +1,12 @@
+rules:
+  - id: no-hardcoded-content-path
+    pattern-regex: "[\x22']/content(?:/[^\x22']*)?[\x22']"
+    paths:
+      include:
+        - "src/**"
+        - "notebooks/**"
+    message: >
+      Hardcoded /content/... Colab paths are forbidden in src/ and notebooks/.
+      Load paths explicitly from RuntimeConfig (config/local.toml or config/colab.toml).
+    languages: [python]
+    severity: ERROR

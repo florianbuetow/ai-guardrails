@@ -1,0 +1,56 @@
+"""Architecture import rule tests for {{project_name}}.
+
+Enforces layer boundaries between src/{{package_name}} and notebooks/.
+See: https://github.com/zyskarch/pytestarch for the full API.
+"""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+import pytest
+from pytestarch import EvaluableArchitecture
+
+# Mark all tests in this module as architecture tests
+pytestmark = pytest.mark.architecture
+
+
+def _iter_imported_modules(source_root: Path) -> list[tuple[Path, str]]:
+    """Collect every imported module name from Python files under source_root."""
+    imports: list[tuple[Path, str]] = []
+    for py_file in sorted(source_root.rglob("*.py")):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imports.extend((py_file, alias.name) for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                imports.append((py_file, node.module))
+    return imports
+
+
+def test_evaluable_is_configured(evaluable: EvaluableArchitecture) -> None:
+    """Verify the evaluable architecture graph was built successfully."""
+    assert evaluable is not None
+
+
+def test_src_must_not_import_notebooks() -> None:
+    """Core library code under src/ must never import from notebooks/."""
+    src_root = Path(__file__).resolve().parents[2] / "src"
+    offenders = [
+        f"{path.relative_to(src_root.parent)}: {module}"
+        for path, module in _iter_imported_modules(src_root)
+        if module == "notebooks" or module.startswith("notebooks.")
+    ]
+    assert not offenders, f"src/ must not import notebooks/: {offenders}"
+
+
+def test_src_must_not_import_google_colab() -> None:
+    """Core library code under src/ must never import google.colab."""
+    src_root = Path(__file__).resolve().parents[2] / "src"
+    offenders = [
+        f"{path.relative_to(src_root.parent)}: {module}"
+        for path, module in _iter_imported_modules(src_root)
+        if module == "google.colab" or module.startswith("google.colab.")
+    ]
+    assert not offenders, f"src/ must not import google.colab: {offenders}"

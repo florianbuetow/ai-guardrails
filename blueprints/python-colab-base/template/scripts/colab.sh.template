@@ -1,0 +1,253 @@
+#!/usr/bin/env bash
+# Fail-fast wrapper around google-colab-cli (`colab`) for {{project_name}}.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_NAME="{{project_name}}"
+{% raw %}SESSION_NAME="${COLAB_SESSION:-$PROJECT_NAME}"
+REMOTE_ROOT="/content/$PROJECT_NAME"
+EPHEMERAL_SESSION=""
+
+print_help() {
+    printf "\033[0;34m=== Colab Session Commands (session: %s) ===\033[0m\n" "$SESSION_NAME"
+    echo ""
+    printf "  %-34s %s\n" "just colab check" "Verify colab CLI is installed and authenticated"
+    printf "  %-34s %s\n" "just colab up [accel]" "Start persistent session (cpu|T4|L4|G4|A100|H100|v5e1|v6e1)"
+    printf "  %-34s %s\n" "just colab sync" "Upload src/ & config/ and install project deps on VM"
+    printf "  %-34s %s\n" "just colab exec <target>" "Run src/main.py or notebooks/<name>.py on active session"
+    printf "  %-34s %s\n" "just colab pull [remote_path]" "Download remote outputs into data/output/"
+    printf "  %-34s %s\n" "just colab export" "Export session history to reports/notebooks/"
+    printf "  %-34s %s\n" "just colab open" "Open Colab web UI for the active session (browser picker)"
+    printf "  %-34s %s\n" "just colab status" "Show active session status"
+    printf "  %-34s %s\n" "just colab down" "Stop the persistent session and release the VM"
+    echo ""
+}
+
+require_colab() {
+    if ! command -v colab >/dev/null 2>&1; then
+        printf "\033[0;31m✗ Error: colab CLI is not installed\033[0m\n" >&2
+        printf "  Install with: uv tool install google-colab-cli\n" >&2
+        exit 1
+    fi
+}
+
+accel_args() {
+    local accel="$1"
+    case "$accel" in
+        cpu)
+            ;;
+        T4|L4|G4|A100|H100)
+            printf "%s\n%s\n" "--gpu" "$accel"
+            ;;
+        v5e1|v6e1)
+            printf "%s\n%s\n" "--tpu" "$accel"
+            ;;
+        *)
+            printf "\033[0;31m✗ Invalid accelerator: %s\033[0m\n" "$accel" >&2
+            printf "  Expected one of: cpu, T4, L4, G4, A100, H100, v5e1, v6e1\n" >&2
+            exit 1
+            ;;
+    esac
+}
+
+prepare_exec_target() {
+    local target="$1"
+    if [ ! -f "$target" ]; then
+        printf "\033[0;31m✗ Target file not found: %s\033[0m\n" "$target" >&2
+        exit 1
+    fi
+    case "$target" in
+        notebooks/*.py|./notebooks/*.py)
+            mkdir -p reports/notebooks
+            local stem
+            stem="$(basename "$target" .py)"
+            local exported="reports/notebooks/${stem}.ipynb"
+            uv run jupytext --to ipynb --output "$exported" "$target" >/dev/null
+            printf "%s\n" "$exported"
+            ;;
+        *)
+            printf "%s\n" "$target"
+            ;;
+    esac
+}
+
+sync_session() {
+    local session="$1"
+    printf "Syncing src/ and config/ to %s...\n" "$REMOTE_ROOT"
+    colab upload -s "$session" src "$REMOTE_ROOT/src"
+    colab upload -s "$session" config "$REMOTE_ROOT/config"
+
+    local req_file
+    req_file="$(mktemp)"
+    if uv export --no-dev --no-hashes --no-emit-project >"$req_file"; then
+        if grep -Eq '^[[:space:]]*[^#[:space:]]' "$req_file"; then
+            printf "Installing project dependencies on Colab VM...\n"
+            colab install -s "$session" -r "$req_file"
+        fi
+    else
+        rm -f "$req_file"
+        printf "\033[0;31m✗ Failed to export runtime dependencies via uv\033[0m\n" >&2
+        exit 1
+    fi
+    rm -f "$req_file"
+}
+
+cmd_check() {
+    require_colab
+    if ! colab sessions >/dev/null; then
+        printf "\033[0;31m✗ colab authentication check failed\033[0m\n" >&2
+        printf "  Authenticate via OAuth2 (default) or ADC:\n" >&2
+        printf "    gcloud auth application-default login --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory\n" >&2
+        exit 1
+    fi
+    printf "\033[0;32m✓ colab CLI is installed and authenticated\033[0m\n"
+}
+
+cmd_up() {
+    require_colab
+    local accel="${1:-cpu}"
+    local accel_output
+    accel_output="$(accel_args "$accel")"
+    local flags=()
+    while IFS= read -r line; do
+        if [ -n "$line" ]; then
+            flags+=("$line")
+        fi
+    done <<< "$accel_output"
+
+    printf "Starting Colab session '%s' (accel=%s)...\n" "$SESSION_NAME" "$accel"
+    if [ "${#flags[@]}" -gt 0 ]; then
+        colab new -s "$SESSION_NAME" "${flags[@]}"
+    else
+        colab new -s "$SESSION_NAME"
+    fi
+    printf "\033[0;32m✓ Session '%s' is up\033[0m\n" "$SESSION_NAME"
+}
+
+cmd_sync() {
+    require_colab
+    sync_session "$SESSION_NAME"
+    printf "\033[0;32m✓ Synced to session '%s'\033[0m\n" "$SESSION_NAME"
+}
+
+cmd_exec() {
+    require_colab
+    if [ "$#" -lt 1 ] || [ -z "$1" ]; then
+        printf "\033[0;31m✗ Usage: just colab exec <target>\033[0m\n" >&2
+        exit 1
+    fi
+    local target="$1"
+    local exec_target
+    exec_target="$(prepare_exec_target "$target")"
+    printf "Executing %s on session '%s' (RUNTIME_PROFILE=colab)...\n" "$exec_target" "$SESSION_NAME"
+    colab exec -s "$SESSION_NAME" --env "RUNTIME_PROFILE=colab" --env "PYTHONPATH=$REMOTE_ROOT/src" -f "$exec_target"
+    printf "\033[0;32m✓ Remote execution completed\033[0m\n"
+}
+
+cmd_run() {
+    require_colab
+    local target="${1:-src/main.py}"
+    local accel="${2:-cpu}"
+
+    local exec_target
+    exec_target="$(prepare_exec_target "$target")"
+
+    local accel_output
+    accel_output="$(accel_args "$accel")"
+    local flags=()
+    while IFS= read -r line; do
+        if [ -n "$line" ]; then
+            flags+=("$line")
+        fi
+    done <<< "$accel_output"
+
+    EPHEMERAL_SESSION="${SESSION_NAME}-run-$$"
+    cleanup_ephemeral() {
+        if [ -n "$EPHEMERAL_SESSION" ]; then
+            printf "Stopping ephemeral session '%s'...\n" "$EPHEMERAL_SESSION"
+            colab stop -s "$EPHEMERAL_SESSION"
+            EPHEMERAL_SESSION=""
+        fi
+    }
+
+    printf "Provisioning ephemeral session '%s' (accel=%s)...\n" "$EPHEMERAL_SESSION" "$accel"
+    if [ "${#flags[@]}" -gt 0 ]; then
+        colab new -s "$EPHEMERAL_SESSION" "${flags[@]}"
+    else
+        colab new -s "$EPHEMERAL_SESSION"
+    fi
+    trap cleanup_ephemeral EXIT
+
+    sync_session "$EPHEMERAL_SESSION"
+    printf "Executing %s on ephemeral session '%s'...\n" "$exec_target" "$EPHEMERAL_SESSION"
+    colab exec -s "$EPHEMERAL_SESSION" --env "RUNTIME_PROFILE=colab" --env "PYTHONPATH=$REMOTE_ROOT/src" -f "$exec_target"
+    printf "\033[0;32m✓ Ephemeral Colab run completed\033[0m\n"
+}
+
+cmd_pull() {
+    require_colab
+    local remote_path="${1:-$REMOTE_ROOT/data/output}"
+    mkdir -p data/output
+    printf "Downloading %s to data/output/...\n" "$remote_path"
+    colab download -s "$SESSION_NAME" "$remote_path" "data/output"
+    printf "\033[0;32m✓ Downloaded remote outputs to data/output/\033[0m\n"
+}
+
+cmd_export() {
+    require_colab
+    mkdir -p reports/notebooks
+    local out_path="reports/notebooks/${SESSION_NAME}.ipynb"
+    colab log -s "$SESSION_NAME" -o "$out_path"
+    printf "\033[0;32m✓ Session history exported to %s\033[0m\n" "$out_path"
+}
+
+cmd_open() {
+    require_colab
+    local url_output url
+    url_output="$(colab url -s "$SESSION_NAME")"
+    if ! grep -Eq 'https?://[^[:space:]]+' <<< "$url_output"; then
+        printf "\033[0;31m✗ Could not retrieve Colab URL for session '%s'\033[0m\n" "$SESSION_NAME" >&2
+        exit 1
+    fi
+    url="$(grep -Eo 'https?://[^[:space:]]+' <<< "$url_output" | head -n 1)"
+    "$SCRIPT_DIR/open-browser.sh" "$url"
+}
+
+cmd_status() {
+    require_colab
+    colab status -s "$SESSION_NAME"
+}
+
+cmd_down() {
+    require_colab
+    colab stop -s "$SESSION_NAME"
+    printf "\033[0;32m✓ Session '%s' stopped\033[0m\n" "$SESSION_NAME"
+}
+
+if [ "$#" -lt 1 ] || [ "$1" = "help" ] || [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    print_help
+    exit 0
+fi
+
+subcmd="$1"
+shift
+
+case "$subcmd" in
+    check) cmd_check "$@" ;;
+    up) cmd_up "$@" ;;
+    sync) cmd_sync "$@" ;;
+    exec) cmd_exec "$@" ;;
+    run) cmd_run "$@" ;;
+    pull) cmd_pull "$@" ;;
+    export) cmd_export "$@" ;;
+    open) cmd_open "$@" ;;
+    status) cmd_status "$@" ;;
+    down) cmd_down "$@" ;;
+    *)
+        printf "\033[0;31m✗ Unknown colab subcommand: %s\033[0m\n" "$subcmd" >&2
+        print_help >&2
+        exit 1
+        ;;
+esac
+{% endraw %}

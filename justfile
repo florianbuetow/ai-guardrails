@@ -56,6 +56,7 @@ help:
 	@echo ""
 	@printf "  Available templates:\n"
 	@printf "    %-36s %s\n" "python-cli-base" "Python CLI application"
+	@printf "    %-36s %s\n" "python-colab-base" "Python + Google Colab project with Jupytext notebooks"
 	@printf "    %-36s %s\n" "java-cli-base" "Java CLI application"
 	@printf "    %-36s %s\n" "go-cli-base" "Go CLI application"
 	@printf "    %-36s %s\n" "elixir-otp-base" "Elixir OTP application"
@@ -85,6 +86,7 @@ help:
 	@printf "\033[0;33mBaseline Tests:\033[0m\n"
 	@printf "  %-40s %s\n" "baseline" "Generate all templates and run just ci"
 	@printf "  %-40s %s\n" "baseline-python-cli-base" "Generate Python template and run just ci"
+	@printf "  %-40s %s\n" "baseline-python-colab-base" "Generate Python Colab template and run just ci"
 	@printf "  %-40s %s\n" "baseline-java-cli-base" "Generate Java template and run just ci"
 	@printf "  %-40s %s\n" "baseline-go-cli-base" "Generate Go template and run just ci"
 	@printf "  %-40s %s\n" "baseline-elixir-otp-base" "Generate Elixir template and run just ci"
@@ -114,6 +116,7 @@ help:
 	@printf "  %-40s %s\n" "test-switftmac-contracts" "Test Swift macOS blueprint contracts"
 	@printf "  %-40s %s\n" "test" "Run all baseline + violation tests"
 	@printf "  %-40s %s\n" "test-python-cli-base" "Run Python baseline + violation tests"
+	@printf "  %-40s %s\n" "test-python-colab-base" "Run Python Colab baseline + violation tests"
 	@printf "  %-40s %s\n" "test-java-cli-base" "Run Java baseline + violation tests"
 	@printf "  %-40s %s\n" "test-go-cli-base" "Run Go baseline + violation tests"
 	@printf "  %-40s %s\n" "test-elixir-otp-base" "Run Elixir baseline + violation tests"
@@ -353,6 +356,12 @@ baseline-python-cli-base:
 	@./tests/run-tests.sh python-cli-base baseline && printf "\033[32m✓ python-cli-base baseline passed\033[0m\n" || { printf "\033[31m✗ python-cli-base baseline failed\033[0m\n"; exit 1; }
 	@echo ""
 
+# Generate Python Colab template and run just ci
+baseline-python-colab-base:
+	@echo ""
+	@./tests/run-tests.sh python-colab-base baseline && printf "\033[32m✓ python-colab-base baseline passed\033[0m\n" || { printf "\033[31m✗ python-colab-base baseline failed\033[0m\n"; exit 1; }
+	@echo ""
+
 # Generate Java template and run just ci
 baseline-java-cli-base:
 	@echo ""
@@ -547,6 +556,12 @@ test:
 test-python-cli-base:
 	@echo ""
 	@./tests/run-tests.sh python-cli-base && printf "\033[32m✓ python-cli-base tests passed\033[0m\n" || { printf "\033[31m✗ python-cli-base tests failed\033[0m\n"; exit 1; }
+	@echo ""
+
+# Test the Python Colab template (baseline + violations)
+test-python-colab-base:
+	@echo ""
+	@./tests/run-tests.sh python-colab-base && printf "\033[32m✓ python-colab-base tests passed\033[0m\n" || { printf "\033[31m✗ python-colab-base tests failed\033[0m\n"; exit 1; }
 	@echo ""
 
 # Test the Java template (baseline + violations)

@@ -72,6 +72,14 @@ Before running a violation, confirm that its resolved recipe (`check` or the `co
 - Validation: ruff, mypy, pyright, bandit, semgrep, deptry, codespell, pip-audit, pytestarch, pytest
 - Conventions: Justfile workflow, strict directory organization, no pip or python directly
 
+### The Python Colab Template (`blueprints/python-colab-base`)
+
+- Standalone local-first Python 3.12+ + Google Colab template with `uv` package management, Jupytext percent-format notebooks (`notebooks/*.py`), and `google-colab-cli` workflows
+- Explicit runtime profiles (`config/local.toml`, `config/colab.toml`) loaded via `RUNTIME_PROFILE` — no silent Colab auto-detection or GPU-to-CPU fallback
+- Validation: all `python-cli-base` checks covering `src/` and `notebooks/`, plus `just code-notebooks` (forbids raw `.ipynb` in `src/` and `notebooks/`), Semgrep rules forbidding `google.colab` imports in `src/` and hardcoded `/content/...` paths, and `pytestarch` preventing `src/` from importing `notebooks/`
+- Local notebooks & Colab UI: `just notebook` (local JupyterLab) and `just colab open` (Colab web UI) share `scripts/open-browser.sh`, which detects installed Safari, Chrome, Firefox, and Edge on macOS, Linux, and Windows and prompts for browser selection
+- Colab commands (`just colab-run`, `just colab <cmd>`) are grouped directly above `CI & Testing` in the generated justfile; `just ci` runs completely offline without a Google account or Colab quota
+
 ### The Java CLI Template (`blueprints/java-cli-base`)
 
 - Java 21+ with Gradle Kotlin DSL
@@ -282,7 +290,7 @@ These rules apply to all justfiles — in this repository and in all generated t
 
 - `just ci` — Run all repo-level checks (codespell, semgrep, shellcheck) + all template tests
 - `just test` — Run baseline + violation tests for all templates
-- `just test-<language>` — Run tests for one template family (python-cli-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
+- `just test-<language>` — Run tests for one template family (python-cli-base, python-colab-base, java-cli-base, go-cli-base, elixir-otp-base, cpp-cli-base, cpp-3dgame-base, godot-cpp-3dgame-base, unreal-cpp-3dgame-base, raspberry-pi-cpp-base, rust-cli-base, rattle-cli-base, kotlin-cli-base, scala-cli-base, clojure-cli-base, react-vite-typescript-base, mcp-server-typescript-base, node-typescript-cli-base, shellscripts-base, arm64-macos-cli-base, switftmac, mmix-cli-base, ai-docs)
 - `just check` — Verify required tools are installed
 - `just create <template> <target-dir>` — Scaffold a new project from a blueprint
 

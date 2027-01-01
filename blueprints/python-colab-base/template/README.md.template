@@ -1,0 +1,37 @@
+# {{project_name}}
+
+{{project_description}}
+
+## Quick Start
+
+```bash
+just init                       # Create virtual environment and install dependencies
+just run                        # Run src/main.py locally (RUNTIME_PROFILE=local)
+just run notebooks/explore.py   # Run starter Jupytext notebook locally
+just notebook                   # Launch local JupyterLab and choose a browser
+just ci                         # Run all local validation checks
+```
+
+## Google Colab Workflow
+
+Install [google-colab-cli](https://github.com/googlecolab/google-colab-cli) (`uv tool install google-colab-cli`), then:
+
+```bash
+just colab check                               # Verify colab CLI and auth
+just colab-run notebooks/explore.py T4         # Ephemeral GPU run (sync -> run -> teardown)
+just colab up T4                               # Start a persistent GPU session
+just colab sync                                # Upload src/ & config/ and install runtime deps
+just colab exec notebooks/explore.py           # Run notebook on active session
+just colab open                                # Choose a browser and open Colab web UI
+just colab pull                                # Download outputs into data/output/
+just colab down                                # Stop session and release VM
+```
+
+## Project Layout
+
+- `src/` — Pure Python application and library modules (no `google.colab` imports, no hardcoded `/content/` paths)
+- `notebooks/` — Jupytext percent-format notebooks (`# %%`); raw `.ipynb` exports go to gitignored `reports/notebooks/`
+- `config/` — `local.toml`, `colab.toml`, `jupytext.toml`, Semgrep rules, codespell ignore list, scorer weights
+- `scripts/` — `colab.sh`, `notebook.sh`, `open-browser.sh`, `score.py`
+- `tests/` — Unit tests and `pytestarch` architecture boundary tests
+- `data/input/`, `data/output/` — Local inputs and downloaded remote artifacts

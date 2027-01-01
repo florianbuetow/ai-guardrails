@@ -242,6 +242,7 @@ for the commands and configuration.
 | Template | Language | Description |
 |----------|----------|-------------|
 | [**python-cli-base**](blueprints/python-cli-base/) | Python 3.12+ | CLI apps with [uv](https://github.com/astral-sh/uv), [ruff](https://github.com/astral-sh/ruff), [mypy](https://mypy-lang.org/), [pyright](https://github.com/microsoft/pyright), [bandit](https://github.com/PyCQA/bandit), [semgrep](https://github.com/semgrep/semgrep), [pytest](https://pytest.org/) |
+| [**python-colab-base**](blueprints/python-colab-base/) | Python 3.12+ | Local-first Python + [Google Colab CLI](https://github.com/googlecolab/google-colab-cli) projects with [Jupytext](https://jupytext.readthedocs.io/) `.py` notebooks and full Python guardrails |
 | [**java-cli-base**](blueprints/java-cli-base/) | Java 21+ | CLI apps with [Gradle](https://gradle.org/), [Spotless](https://github.com/diffplug/spotless), [Checkstyle](https://github.com/checkstyle/checkstyle), [Error Prone](https://github.com/google/error-prone), [SpotBugs](https://github.com/spotbugs/spotbugs), [JUnit 5](https://junit.org/) |
 | [**go-cli-base**](blueprints/go-cli-base/) | Go 1.23+ | CLI apps with [golangci-lint](https://golangci-lint.run/), go vet, [staticcheck](https://staticcheck.dev/), [gosec](https://github.com/securego/gosec), [govulncheck](https://golang.org/x/vuln/cmd/govulncheck) |
 | [**elixir-otp-base**](blueprints/elixir-otp-base/) | Elixir 1.17+ | OTP apps with [Credo](https://github.com/rrrene/credo), [Dialyxir](https://github.com/jeremyjh/dialyxir), [Sobelow](https://github.com/nccgroup/sobelow), [mix_audit](https://github.com/mirego/mix_audit), [ExUnit](https://hexdocs.pm/ex_unit/) |
@@ -396,7 +397,7 @@ Use these plugins after scaffolding a project with AI Guardrails to maintain cod
 - **copier** - Template engine ([installation guide](https://copier.readthedocs.io/))
 
 Each template has its own language-specific prerequisites. See the template READMEs for details:
-[Python](blueprints/python-cli-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Unreal C++ 3D Game](blueprints/unreal-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
+[Python](blueprints/python-cli-base/) | [Python Colab](blueprints/python-colab-base/) | [Java](blueprints/java-cli-base/) | [Go](blueprints/go-cli-base/) | [Elixir](blueprints/elixir-otp-base/) | [C++](blueprints/cpp-cli-base/) | [C++ 3D Game](blueprints/cpp-3dgame-base/) | [Godot C++ 3D Game](blueprints/godot-cpp-3dgame-base/) | [Unreal C++ 3D Game](blueprints/unreal-cpp-3dgame-base/) | [Raspberry Pi C++](blueprints/raspberry-pi-cpp-base/) | [Rust](blueprints/rust-cli-base/) | [Rattle](blueprints/rattle-cli-base/) | [Kotlin](blueprints/kotlin-cli-base/) | [Scala](blueprints/scala-cli-base/) | [Clojure](blueprints/clojure-cli-base/) | [React/Vite/TypeScript](blueprints/react-vite-typescript-base/) | [TypeScript MCP](blueprints/mcp-server-typescript-base/) | [Node.js TypeScript CLI](blueprints/node-typescript-cli-base/) | [Shell scripts](blueprints/shellscripts-base/) | [ARM64 macOS assembly](blueprints/arm64-macos-cli-base/) | [Swift macOS](blueprints/switftmac/) | [MMIX assembly](blueprints/mmix-cli-base/)
 
 ## Installation
 
@@ -422,7 +423,7 @@ just run
 ```
 
 The `just create` command takes two arguments:
-1. Template name (e.g., `python-cli-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `unreal-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
+1. Template name (e.g., `python-cli-base`, `python-colab-base`, `java-cli-base`, `go-cli-base`, `elixir-otp-base`, `cpp-cli-base`, `cpp-3dgame-base`, `godot-cpp-3dgame-base`, `unreal-cpp-3dgame-base`, `raspberry-pi-cpp-base`, `rust-cli-base`, `rattle-cli-base`, `kotlin-cli-base`, `scala-cli-base`, `clojure-cli-base`, `react-vite-typescript-base`, `mcp-server-typescript-base`, `node-typescript-cli-base`, `shellscripts-base`, `arm64-macos-cli-base`, `switftmac`, or `mmix-cli-base`)
 2. Target directory (absolute or relative path where the project will be created)
 
 **Method 2: Using Copier directly**
@@ -458,6 +459,7 @@ After installing, it exits with code 1 and a warning when git would ignore the n
 cd ai-guardrails
 just test                             # Run all language suites (baseline + violation tests)
 just test-python-cli-base             # Run Python baseline + violation tests
+just test-python-colab-base           # Run Python Colab baseline + violation tests
 just test-java-cli-base               # Run Java baseline + violation tests
 just test-go-cli-base                 # Run Go baseline + violation tests
 just test-elixir-otp-base             # Run Elixir baseline + violation tests
@@ -535,6 +537,7 @@ This updates the ai-guardrails repository itself (via `git pull`). Existing proj
 ai-guardrails/
 ├── blueprints/                              # Copier-based project templates
 │   ├── python-cli-base/                     # Python CLI template (README, copier.yml, template/)
+│   ├── python-colab-base/                   # Python + Google Colab template (README, copier.yml, template/)
 │   ├── java-cli-base/                       # Java CLI template
 │   ├── go-cli-base/                         # Go CLI template
 │   ├── elixir-otp-base/                     # Elixir OTP template
@@ -567,6 +570,7 @@ ai-guardrails/
 │   │   └── runner.sh
 │   └── languages/                           # Per-language template config + prerequisites
 │       ├── python-cli-base.sh
+│       ├── python-colab-base.sh
 │       ├── java-cli-base.sh
 │       ├── go-cli-base.sh
 │       ├── elixir-otp-base.sh
@@ -586,6 +590,7 @@ ai-guardrails/
 │       └── mmix-cli-base.sh
 ├── violations/                              # Violation overlays used to force CI failures
 │   ├── python-cli-base/
+│   ├── python-colab-base/
 │   ├── java-cli-base/
 │   ├── go-cli-base/
 │   ├── elixir-otp-base/

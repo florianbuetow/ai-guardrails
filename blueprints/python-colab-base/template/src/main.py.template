@@ -1,0 +1,16 @@
+"""{{project_description}}."""
+
+from pathlib import Path
+
+from {{package_name}}.runtime import format_runtime_summary, load_runtime_config, require_runtime_profile
+
+
+def main() -> None:
+    """Main entry point."""
+    profile = require_runtime_profile()
+    config = load_runtime_config(profile, Path("config"))
+    print(f"Hello from {{package_name}}! ({format_runtime_summary(config)})")
+
+
+if __name__ == "__main__":
+    main()

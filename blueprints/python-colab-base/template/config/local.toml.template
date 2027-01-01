@@ -1,0 +1,5 @@
+[runtime]
+profile = "local"
+data_dir = "data/input"
+output_dir = "data/output"
+device = "cpu"

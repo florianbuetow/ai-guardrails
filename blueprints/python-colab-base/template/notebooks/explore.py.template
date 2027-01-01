@@ -1,0 +1,51 @@
+# ---
+# jupyter:
+#   jupytext:
+#     formats: py:percent
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.16.0
+#   kernelspec:
+#     display_name: Python 3
+#     language: python
+#     name: python3
+# ---
+
+"""Starter Jupytext percent-format notebook for {{project_name}}.
+
+Keep reusable logic in src/{{package_name}}/ and use notebooks as thin drivers.
+Run locally via `just notebook` or `just run notebooks/explore.py`.
+Run on Colab via `just colab-run notebooks/explore.py T4`.
+"""
+
+# %% [markdown]
+# # {{project_name}} — Exploration Notebook
+#
+# This notebook loads its runtime configuration explicitly from `RUNTIME_PROFILE`
+# (`local` via `just run` / `just notebook`, or `colab` via `just colab-run` / `just colab exec`).
+
+# %%
+from pathlib import Path
+
+from {{package_name}}.runtime import format_runtime_summary, load_runtime_config, require_runtime_profile
+
+
+def run_exploration(config_dir: Path) -> str:
+    """Load the active runtime profile and return a summary line.
+
+    Args:
+        config_dir: Directory containing local.toml and colab.toml.
+
+    Returns:
+        Formatted summary string for the active runtime.
+    """
+    profile = require_runtime_profile()
+    config = load_runtime_config(profile, config_dir)
+    return format_runtime_summary(config)
+
+
+# %%
+if __name__ == "__main__":
+    print(run_exploration(Path("config")))

@@ -1,0 +1,51 @@
+"""Tests for main entry point and runtime profile loading."""
+
+from pathlib import Path
+
+import pytest
+
+from src.main import main
+from {{package_name}}.runtime import format_runtime_summary, load_runtime_config, require_runtime_profile
+
+
+def test_main_runs_with_local_profile(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Main runs cleanly when RUNTIME_PROFILE=local is set."""
+    monkeypatch.setenv("RUNTIME_PROFILE", "local")
+    main()
+    captured = capsys.readouterr()
+    assert "profile=local" in captured.out
+    assert "device=cpu" in captured.out
+
+
+def test_require_runtime_profile_fails_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Missing RUNTIME_PROFILE must fail fast with RuntimeError."""
+    monkeypatch.delenv("RUNTIME_PROFILE", raising=False)
+    with pytest.raises(RuntimeError, match="RUNTIME_PROFILE"):
+        require_runtime_profile()
+
+
+def test_require_runtime_profile_fails_on_invalid_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Unknown RUNTIME_PROFILE value must fail fast."""
+    monkeypatch.setenv("RUNTIME_PROFILE", "staging")
+    with pytest.raises(RuntimeError, match="Invalid RUNTIME_PROFILE"):
+        require_runtime_profile()
+
+
+def test_load_runtime_config_loads_colab_profile() -> None:
+    """Colab profile loads explicit Colab paths and CUDA device."""
+    config = load_runtime_config("colab", Path("config"))
+    assert config.profile == "colab"
+    assert config.device == "cuda"
+    assert "profile=colab" in format_runtime_summary(config)
+
+
+def test_load_runtime_config_rejects_unknown_profile() -> None:
+    """Unknown profile name fails fast before touching the filesystem."""
+    with pytest.raises(ValueError, match="Unknown runtime profile"):
+        load_runtime_config("unknown", Path("config"))
+
+
+def test_load_runtime_config_rejects_missing_file(tmp_path: Path) -> None:
+    """Missing profile TOML file raises FileNotFoundError."""
+    with pytest.raises(FileNotFoundError):
+        load_runtime_config("local", tmp_path)

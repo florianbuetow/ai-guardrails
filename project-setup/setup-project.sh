@@ -114,6 +114,9 @@ case "$TEMPLATE_NAME" in
   python-cli-base)
     PROJECT_DESCRIPTION="A Python CLI application"
     ;;
+  python-colab-base)
+    PROJECT_DESCRIPTION="A Python and Google Colab project"
+    ;;
   java-cli-base)
     PROJECT_DESCRIPTION="A Java CLI application"
     ;;

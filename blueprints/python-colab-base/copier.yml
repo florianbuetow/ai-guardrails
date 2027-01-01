@@ -1,0 +1,101 @@
+# Python + Google Colab Base Template Configuration
+# Minimum Copier version required
+_min_copier_version: "9.0.0"
+
+# Template settings
+_subdirectory: template
+_templates_suffix: ".template"
+_answers_file: .copier-answers.yml
+
+# Exclude patterns (extend defaults)
+_exclude:
+  - "*.pyc"
+  - "__pycache__"
+  - ".git"
+  - ".venv"
+  - "*.egg-info"
+  - "reports/"
+  - ".pytest_cache"
+  - ".mypy_cache"
+  - ".ruff_cache"
+
+# Skip if exists (never overwrite these on update)
+_skip_if_exists:
+  - "src/main.py"
+  - "notebooks/"
+  - "tests/"
+  - "tests/architecture/test_architecture.py"
+  - "data/input/"
+  - "data/output/"
+
+# Messages
+_message_before_copy: |
+  Creating Python + Google Colab project with full validation infrastructure.
+  This will set up a local-first Python project with Jupytext notebooks and Colab CLI workflows.
+
+_message_after_copy: |
+  Project {{project_name}} created successfully!
+
+  Next steps:
+    cd {{project_name}}
+    just init       # Initialize virtual environment
+    just run        # Run locally
+    just notebook   # Start local JupyterLab and open in a chosen browser
+    just colab      # See Colab session commands
+    just help       # See all available commands
+
+# Post-generation tasks
+_tasks:
+  - "git init -q"
+  - "mkdir -p .git/hooks && printf '%s\n' '#!/usr/bin/env sh' 'set -e' 'just ci-quiet' > .git/hooks/pre-commit"
+  - "chmod +x scripts/open-browser.sh scripts/notebook.sh scripts/colab.sh"
+
+# Questions
+project_name:
+  type: str
+  help: Project name (e.g., my-colab-project)?
+  validator: >-
+    {% if not (project_name | regex_search('^[a-zA-Z0-9]([a-zA-Z0-9_.-]*[a-zA-Z0-9])?$')) %}
+    Invalid project name. Use letters, digits, -, _, . only.
+    {% endif %}
+
+package_name:
+  type: str
+  help: Python package name (e.g., my_colab_project)?
+  default: "{{project_name | replace('-', '_')}}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-zA-Z][a-zA-Z_0-9]+$')) %}
+    Invalid package name. Must be valid Python identifier.
+    {% endif %}
+
+project_description:
+  type: str
+  help: Short description?
+  default: "A Python and Google Colab project"
+
+python_version:
+  type: str
+  help: Minimum Python version?
+  default: "3.12"
+  choices:
+    - "3.12"
+    - "3.13"
+
+author_name:
+  type: str
+  help: Author name?
+  default: ""
+
+author_email:
+  type: str
+  help: Author email?
+  default: ""
+
+coverage_threshold:
+  type: int
+  help: Code coverage threshold (%)?
+  default: 80
+  validator: >-
+    {% if coverage_threshold < 0 or coverage_threshold > 100 %}
+    Must be 0-100
+    {% endif %}

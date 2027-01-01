@@ -1,0 +1,120 @@
+"""Explicit runtime configuration loader for local and Google Colab execution."""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+
+@dataclass(frozen=True)
+class RuntimeConfig:
+    """Explicit runtime configuration loaded from config/<profile>.toml.
+
+    Attributes:
+        profile: Active runtime profile name ("local" or "colab").
+        data_dir: Directory containing input datasets.
+        output_dir: Directory where artifacts and outputs are written.
+        device: Target compute device ("cpu", "mps", "cuda", or "tpu").
+    """
+
+    profile: str
+    data_dir: Path
+    output_dir: Path
+    device: str
+
+
+def _require_string(table: dict[str, object], key: str, source: Path) -> str:
+    """Return a non-empty string value from a TOML table or raise ValueError."""
+    if key not in table:
+        raise ValueError(f"Missing required key {key!r} in {source}")
+    value = table[key]
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Key {key!r} in {source} must be a non-empty string")
+    return value
+
+
+def require_runtime_profile() -> str:
+    """Read and validate RUNTIME_PROFILE from the environment.
+
+    Returns:
+        The validated profile name ("local" or "colab").
+
+    Raises:
+        RuntimeError: If RUNTIME_PROFILE is unset or invalid.
+    """
+    if "RUNTIME_PROFILE" not in os.environ:
+        raise RuntimeError(
+            "RUNTIME_PROFILE environment variable is required (set to 'local' or 'colab', or run via 'just run' / 'just colab-run')."
+        )
+    profile = os.environ["RUNTIME_PROFILE"].strip()
+    valid_profiles = frozenset({"local", "colab"})
+    if profile not in valid_profiles:
+        raise RuntimeError(f"Invalid RUNTIME_PROFILE {profile!r}: expected one of {sorted(valid_profiles)}")
+    return profile
+
+
+def load_runtime_config(profile: str, config_dir: Path) -> RuntimeConfig:
+    """Load and validate a runtime profile TOML file.
+
+    Args:
+        profile: Runtime profile name ("local" or "colab").
+        config_dir: Directory containing <profile>.toml files.
+
+    Returns:
+        Parsed RuntimeConfig instance.
+
+    Raises:
+        ValueError: If the profile name or file contents are invalid.
+        FileNotFoundError: If the profile TOML file does not exist.
+    """
+    valid_profiles = frozenset({"local", "colab"})
+    if profile not in valid_profiles:
+        raise ValueError(f"Unknown runtime profile {profile!r}: expected one of {sorted(valid_profiles)}")
+
+    config_path = config_dir / f"{profile}.toml"
+    if not config_path.is_file():
+        raise FileNotFoundError(f"Runtime config file not found: {config_path}")
+
+    with config_path.open("rb") as handle:
+        raw_data = tomllib.load(handle)
+
+    if "runtime" not in raw_data:
+        raise ValueError(f"Missing [runtime] section in {config_path}")
+    raw_runtime: object = raw_data["runtime"]
+    if not isinstance(raw_runtime, dict):
+        raise ValueError(f"Invalid [runtime] section in {config_path}")
+
+    runtime_table = cast(dict[str, object], raw_runtime)
+    declared_profile = _require_string(runtime_table, "profile", config_path)
+    if declared_profile != profile:
+        raise ValueError(f"Profile mismatch in {config_path}: expected {profile!r}, got {declared_profile!r}")
+
+    data_dir = Path(_require_string(runtime_table, "data_dir", config_path))
+    output_dir = Path(_require_string(runtime_table, "output_dir", config_path))
+    device = _require_string(runtime_table, "device", config_path)
+
+    valid_devices = frozenset({"cpu", "mps", "cuda", "tpu"})
+    if device not in valid_devices:
+        raise ValueError(f"Invalid device {device!r} in {config_path}: expected one of {sorted(valid_devices)}")
+
+    return RuntimeConfig(
+        profile=declared_profile,
+        data_dir=data_dir,
+        output_dir=output_dir,
+        device=device,
+    )
+
+
+def format_runtime_summary(config: RuntimeConfig) -> str:
+    """Format a concise human-readable summary of the active runtime config.
+
+    Args:
+        config: Loaded runtime configuration.
+
+    Returns:
+        Summary string describing profile, device, and paths.
+    """
+    return f"profile={config.profile} device={config.device} data_dir={config.data_dir} output_dir={config.output_dir}"

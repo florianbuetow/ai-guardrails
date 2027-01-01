@@ -1,0 +1,69 @@
+# Development Rules for {{project_name}}
+
+This file provides guidance to AI agents and AI-assisted development tools when working with this project. This includes Claude Code, Cursor IDE, GitHub Copilot, Windsurf, and any other AI coding assistants.
+
+## General Coding Principles
+- **Do not preserve backward compatibility.** Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- **Choose the simplest implementation that fully meets the current requirements.** Avoid speculative abstractions, configuration, and indirection.
+- **Grow the system in layers.** Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
+- **Keep components modular and concerns clearly separated.**
+- **Prefer established, well-maintained libraries when they reduce overall complexity or improve reliability.** Do not reimplement common functionality without a clear reason.
+- **Lean on the dependencies already in the project before writing your own implementation or adding packages.** Do not assume a library lacks a capability without checking its documentation and types.
+- **Make architectural decisions for the long term.** Do not accept a stopgap that only works for now and is meant to be replaced later.
+- **Fail fast — never swallow errors.** Always propagate errors and exit with code 1 immediately. No silent fallbacks, no `|| true`, no ignored return codes.
+- **Never assume any default values anywhere.** Check for required values explicitly and exit 1 if something is missing. Default values mask underlying issues and make them hard to debug.
+- **Never suppress checks with annotations.** Fix the underlying issue instead. No `# noqa`, `# type: ignore`, `# nosec`, `@pytest.mark.filterwarnings`, `# shellcheck disable`, or any other mechanism that silences a checker.
+- Always be explicit about values, paths, and configurations
+- If a value is not provided, raise an error — never silently fall back to a default
+
+## Local vs. Google Colab Rules
+- **Develop and test locally first.** Every CI check (`just ci`) runs completely offline without a Google account or Colab quota.
+- **Explicit runtime profiles only:** Load paths and device settings from `config/local.toml` or `config/colab.toml` via `RUNTIME_PROFILE` (`local` or `colab`). Never auto-detect Colab or fall back from GPU to CPU silently.
+- **Keep `src/` pure Python:** Never import `google.colab`, never import from `notebooks/`, and never hardcode `/content/...` paths in `src/` or `notebooks/`.
+- **Notebooks are Jupytext `.py` percent-format files (`# %%`) in `notebooks/`:** Never commit raw `.ipynb` files in `src/` or `notebooks/`. Exported `.ipynb` artifacts belong in gitignored `reports/notebooks/`.
+- **Use `just colab-run` for ephemeral GPU/TPU runs** (provisions, syncs, runs, and tears down automatically) and `just colab <cmd>` for persistent sessions. Always run `just colab down` when done with a persistent session.
+
+## Git Commit Guidelines
+
+**IMPORTANT:** When creating git commits in this repository:
+- **NEVER include AI attribution in commit messages**
+- **NEVER add "Generated with [AI tool name]" or similar phrases**
+- **NEVER add "Co-Authored-By: [AI name]" or similar attribution**
+- **NEVER run `git add -A` or `git add .` - always stage files explicitly**
+- Keep commit messages professional and focused on the changes made
+- Commit messages should describe what changed and why, without mentioning AI assistance
+- **ALWAYS run `git push` after creating a commit to push changes to the remote repository**
+
+## Testing
+- After **every change** to the code, the tests must be executed
+- Always verify the program runs correctly with `just run` after modifications
+
+## Python Execution Rules
+- Python code must be executed **only** via `uv run ...`
+  - Example: `RUNTIME_PROFILE=local PYTHONPATH=. uv run python src/main.py`
+  - **Never** use: `python src/main.py` or `python3 src/main.py`
+- The virtual environment must be created and updated **only** via `uv sync`
+  - **Never** use: `pip install`, `python -m pip`, or `uv pip`
+- All dependencies must be managed through `uv` and declared in `pyproject.toml`
+
+## Justfile Conventions
+- **Use `printf` for colored or formatted output** — never `echo` with ANSI escape sequences, as some terminals won't render colors with `echo`. Plain `echo ""` is acceptable only for blank-line spacing.
+- **Add an empty `@echo ""` line before and after each target's command block** to visually separate output between targets.
+- **The `help` target must be a dedicated recipe** with manually written `printf` lines that group related commands and order them by typical execution flow (setup → run & notebooks → code quality → colab → CI & testing). Never use `just --list`.
+- **The default target (`_default`) must call `just help`.**
+- **Every target must end with a clear status message**: green (`\033[32m`) on success, red (`\033[31m`) on failure with `exit 1`.
+- **Composite targets (e.g. `ci`) must fail fast**: use `set -e` or `&&` chaining.
+- Use `just init` to set up the project
+- Use `just run` to execute locally (`src/main.py` or `notebooks/<name>.py`)
+- Use `just notebook` to launch local JupyterLab and open it in a chosen browser
+- Use `just colab-run` / `just colab` for remote Google Colab execution
+- Use `just ci` / `just ci-quiet` to run all validation checks
+
+## Project Structure
+- All library and application code lives in `src/`
+- Interactive Jupytext notebooks (`.py` percent format) live in `notebooks/`
+- Shell helpers and scoring scripts live in `scripts/`
+- Runtime profiles live in `config/local.toml` and `config/colab.toml`
+- **Input data is organized**: `data/input/`
+- **Output data is organized**: `data/output/`
+- **Never create Python files in the project root directory**

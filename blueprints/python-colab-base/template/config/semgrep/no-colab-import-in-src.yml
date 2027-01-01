@@ -1,0 +1,12 @@
+rules:
+  - id: no-colab-import-in-src
+    pattern-regex: '^\s*(?:from\s+google\.colab(?:\.\S+)?\s+import\b|import\s+google\.colab(?:\.\S+)?\b)'
+    paths:
+      include:
+        - "src/**"
+    message: >
+      Importing google.colab inside src/ is forbidden. Keep src/ pure Python and
+      testable locally; pass paths and runtime configuration via config/local.toml
+      and config/colab.toml instead.
+    languages: [python]
+    severity: ERROR
